@@ -72,6 +72,14 @@ jobs:
           NODE_ENV: production
           PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
 
+      # payload-types.ts is gitignored; the build type-checks against it.
+      - name: Generate Payload types
+        if: steps.check.outputs.ready == 'true'
+        run: npm run generate:types
+        env:
+          CLOUDFLARE_LOCAL_BINDINGS: "1"
+          PAYLOAD_SECRET: build-placeholder-not-used-at-runtime
+
       - name: Build and deploy Worker
         if: steps.check.outputs.ready == 'true'
         run: npm run deploy:app
