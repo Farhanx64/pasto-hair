@@ -8,6 +8,7 @@ import * as migration_20261023_034645_terms_of_service from './20261023_034645_t
 import * as migration_20261023_034755_promo_codes from './20261023_034755_promo_codes';
 import * as migration_20261023_034826_customer_accounts from './20261023_034826_customer_accounts';
 import * as migration_20261024_084831_weekend_surcharge_and_optouts from './20261024_084831_weekend_surcharge_and_optouts';
+import * as migration_20261213_025256_cloudflare_storage from './20261213_025256_cloudflare_storage';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261024_084831_weekend_surcharge_and_optouts.up,
     down: migration_20261024_084831_weekend_surcharge_and_optouts.down,
-    name: '20261024_084831_weekend_surcharge_and_optouts'
+    name: '20261024_084831_weekend_surcharge_and_optouts',
+  },
+  {
+    up: migration_20261213_025256_cloudflare_storage.up,
+    down: migration_20261213_025256_cloudflare_storage.down,
+    name: '20261213_025256_cloudflare_storage'
   },
 ];

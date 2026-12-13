@@ -14,13 +14,12 @@
     "lint": "eslint",
     "payload": "payload",
     "generate:types": "payload generate:types",
-    "generate:types:cloudflare": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "generate:importmap": "payload generate:importmap",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "1.20.1",
+    "@opennextjs/cloudflare": "1.21.0",
     "@payloadcms/db-d1-sqlite": "3.95.0",
     "@payloadcms/next": "3.95.0",
     "@payloadcms/richtext-lexical": "3.95.0",
@@ -47,6 +46,6 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.8",
-    "wrangler": "~4.116.0"
+    "wrangler": "^4.160.1"
   }
 }

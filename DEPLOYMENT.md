@@ -21,7 +21,6 @@ npm ci
 npx wrangler login
 npx wrangler d1 create pasto-hair-db        # copy database_id into wrangler.jsonc
 npx wrangler r2 bucket create pasto-hair-media
-npm run generate:types:cloudflare           # writes cloudflare-env.d.ts
 ```
 
 Secrets (one at a time, each prompts for the value):
@@ -56,18 +55,39 @@ Test the production build locally in workerd first with `npm run preview`.
 
 ## Moving the data from the old host
 
+Do this on the new, empty D1 database before the first deploy, so the old
+tables and their migration history come over as they are.
+
 1. Stop taking bookings for a few minutes, or pick a quiet hour.
 2. Copy the SQLite file down from the old host.
-3. Dump only the data, since migrations already made the tables:
+3. Import the whole file (tables, data and Payload's migration history).
+   D1 rejects the transaction and PRAGMA lines, so drop them:
    ```bash
-   sqlite3 pasto.db .dump | grep '^INSERT' > data.sql
-   npx wrangler d1 execute pasto-hair-db --remote --file=data.sql
+   sqlite3 pasto.db .dump | grep -v -e '^BEGIN TRANSACTION' -e '^COMMIT' -e '^PRAGMA' > old.sql
+   npx wrangler d1 execute pasto-hair-db --remote --file=old.sql
    ```
-4. Upload the media folder into R2 with the same file names:
+4. Run the migrations. Only the new Cloudflare one should run; it adds the R2
+   key column to media and drops the unused focal point columns:
+   ```bash
+   NODE_ENV=production npm run deploy:database
+   ```
+5. Upload the media folder into R2 with the same file names:
    ```bash
    for f in media/*; do npx wrangler r2 object put "pasto-hair-media/$(basename "$f")" --file="$f" --remote; done
    ```
-5. Open the workers.dev address, check the gallery, a booking and the admin.
+6. Deploy (`NODE_ENV=production npm run deploy:app`), then open the
+   workers.dev address and check the gallery, a booking and the admin.
+
+## Building or previewing without a Cloudflare login
+
+Builds and scripts use the remote D1 and R2 when `NODE_ENV=production`. Set
+`CLOUDFLARE_LOCAL_BINDINGS=1` to use local copies instead, for example:
+
+```bash
+CLOUDFLARE_LOCAL_BINDINGS=1 NODE_ENV=production PAYLOAD_SECRET=dev npx payload migrate
+CLOUDFLARE_LOCAL_BINDINGS=1 npx opennextjs-cloudflare build
+npx wrangler dev --local
+```
 
 ## Going live
 

@@ -114,7 +114,8 @@ function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
     ({ getPlatformProxy }) =>
       getPlatformProxy({
         environment: process.env.CLOUDFLARE_ENV,
-        remoteBindings: isProduction,
+        // CLOUDFLARE_LOCAL_BINDINGS=1 builds against local D1/R2, without a Cloudflare login.
+        remoteBindings: isProduction && process.env.CLOUDFLARE_LOCAL_BINDINGS !== "1",
       } satisfies GetPlatformProxyOptions),
   );
 }
