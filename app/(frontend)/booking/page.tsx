@@ -256,17 +256,26 @@ function BookingPageInner() {
     });
     selectedAddonIds.forEach((id) => params.append("addonIds", id));
 
+    // Typing a date fires a fetch per keystroke; only the latest may land.
+    let stale = false;
     fetch(`/api/availability?${params.toString()}`)
       .then((r) => r.json())
       .then((data: AvailabilityResponse) => {
+        if (stale) return;
         setSlots(data.slots ?? []);
         setAvailabilityUnavailable(data.availabilityUnavailable ?? false);
       })
       .catch(() => {
+        if (stale) return;
         setSlots([]);
         setAvailabilityUnavailable(true);
       })
-      .finally(() => setLoadingSlots(false));
+      .finally(() => {
+        if (!stale) setLoadingSlots(false);
+      });
+    return () => {
+      stale = true;
+    };
   }, [selectedDate, selectedServiceId, selectedAddonIds]);
 
   // ── Price calculation ──

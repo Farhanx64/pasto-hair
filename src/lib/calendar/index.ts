@@ -284,38 +284,49 @@ export async function createCalendarEvent(
     addons,
   } = input;
 
-  const attendees = guestEmail
-    ? [{ email: guestEmail }]
-    : undefined;
-
-  const sendUpdates = guestEmail ? "all" : "none";
-  const response = await calendarFetch<{ id?: string }>(
-    `${cal(calendarId)}/events?sendUpdates=${sendUpdates}`,
-    {
-      method: "POST",
-      body: JSON.stringify({
-      summary: title ?? `Booking — ${service}`,
-      description: description ?? "",
-      start: {
-        dateTime: startISO,
-        timeZone: TIMEZONE,
-      },
-      end: {
-        dateTime: endISO,
-        timeZone: TIMEZONE,
-      },
-      attendees,
-      extendedProperties: {
-        private: {
-          submissionId,
-          service,
-          phone,
-          addons: addons.join(","),
+  // A service account on a personal Gmail calendar gets 403 when it adds
+  // attendees, so only invite the guest under OAuth. They still get the email.
+  const invite = Boolean(guestEmail) && hasOAuthCreds();
+  const insert = (withGuest: boolean) => {
+    const attendees = withGuest ? [{ email: guestEmail! }] : undefined;
+    const sendUpdates = withGuest ? "all" : "none";
+    return calendarFetch<{ id?: string }>(
+      `${cal(calendarId)}/events?sendUpdates=${sendUpdates}`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+        summary: title ?? `Booking — ${service}`,
+        description: description ?? "",
+        start: {
+          dateTime: startISO,
+          timeZone: TIMEZONE,
         },
+        end: {
+          dateTime: endISO,
+          timeZone: TIMEZONE,
+        },
+        attendees,
+        extendedProperties: {
+          private: {
+            submissionId,
+            service,
+            phone,
+            addons: addons.join(","),
+          },
+        },
+        }),
       },
-      }),
-    },
-  );
+    );
+  };
+
+  let response: { id?: string } | null;
+  try {
+    response = await insert(invite);
+  } catch (err) {
+    if (!(invite && err instanceof CalendarApiError && err.status === 403)) throw err;
+    console.error("[calendar] Inviting the guest was refused; creating the event without them:", err);
+    response = await insert(false);
+  }
 
   const eventId = response?.id;
   if (!eventId) {
@@ -474,4 +485,19 @@ export async function createCalendarEventFromLegacy(
     phone: customerPhone,
     addons: addonNames,
   });
+}
+
+/**
+ * Read access check for /healthz: "ok", "not-configured", or "error <status>".
+ * Carries no message text, since /healthz is public.
+ */
+export async function checkCalendarAccess(): Promise<string> {
+  if (!isConfigured()) return "not-configured";
+  try {
+    await calendarFetch(`${cal(process.env.GOOGLE_CALENDAR_ID ?? "")}/events?maxResults=1`);
+    return "ok";
+  } catch (err) {
+    console.error("[calendar] Access check failed:", err);
+    return `error ${err instanceof CalendarApiError ? err.status : "unknown"}`;
+  }
 }
