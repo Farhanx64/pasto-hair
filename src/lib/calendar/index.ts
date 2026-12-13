@@ -488,16 +488,20 @@ export async function createCalendarEventFromLegacy(
 }
 
 /**
- * Read access check for /healthz: "ok", "not-configured", or "error <status>".
+ * Read access check for /healthz: "ok <tag>", "not-configured", or "error <status> <tag>".
  * Carries no message text, since /healthz is public.
  */
 export async function checkCalendarAccess(): Promise<string> {
   if (!isConfigured()) return "not-configured";
+  const id = process.env.GOOGLE_CALENDAR_ID ?? "";
+  // A short hash lets the owner confirm which calendar this is without exposing its ID.
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id)));
+  const tag = Array.from(digest.slice(0, 4), (b) => b.toString(16).padStart(2, "0")).join("");
   try {
-    await calendarFetch(`${cal(process.env.GOOGLE_CALENDAR_ID ?? "")}/events?maxResults=1`);
-    return "ok";
+    await calendarFetch(`${cal(id)}/events?maxResults=1`);
+    return `ok ${tag}`;
   } catch (err) {
     console.error("[calendar] Access check failed:", err);
-    return `error ${err instanceof CalendarApiError ? err.status : "unknown"}`;
+    return `error ${err instanceof CalendarApiError ? err.status : "unknown"} ${tag}`;
   }
 }
