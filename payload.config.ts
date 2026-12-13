@@ -84,6 +84,8 @@ const cloudflare =
     : await getCloudflareContextFromWrangler();
 
 export default buildConfig({
+  // Cloudflare Workers rejects PBKDF2 above 100k iterations; Payload's default is 600k.
+  auth: { passwordHashIterations: 100000 },
   admin: {
     user: Users.slug,
     importMap: {
