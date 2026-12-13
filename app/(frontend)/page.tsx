@@ -5,6 +5,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Ambient } from "@/components/ui/Ambient";
+import { HeroVideo } from "@/components/ui/HeroVideo";
 import { Footer } from "@/components/layout/Footer";
 import { PageWrapper } from "@/components/layout/PageWrapper";
 import { getPayload } from "payload";
@@ -121,16 +122,7 @@ export default async function HomePage() {
       {/* ── Hero ── */}
       <section className="relative flex items-center justify-center min-h-dvh text-center overflow-hidden">
         {/* Video background */}
-        <video
-          className="absolute inset-0 w-full h-full object-cover"
-          src="/hero-video.webm"
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-          poster="/logo.png"
-        />
+        <HeroVideo className="absolute inset-0 w-full h-full object-cover" />
 
         {/* Dark gradient overlay */}
         <div
