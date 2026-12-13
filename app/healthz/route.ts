@@ -1,7 +1,7 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
 
-// Force the full Node.js runtime (never edge) — required on cPanel/Passenger.
+// Node.js runtime (never edge). On Cloudflare this runs under nodejs_compat.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 

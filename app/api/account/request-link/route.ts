@@ -3,8 +3,9 @@ import { isValidEmail } from "@/src/lib/booking/validation";
 import { loginTokenStore } from "@/src/lib/account/server";
 import { issueLoginToken, normalizeEmail } from "@/src/lib/account/tokens";
 import { sendSignInLinkEmail } from "@/src/lib/notifications/index";
+import { after } from "next/server";
 
-// Force the full Node.js runtime (never edge) — required on cPanel/Passenger.
+// Node.js runtime (never edge). On Cloudflare this runs under nodejs_compat.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -68,9 +69,11 @@ export async function POST(request: Request) {
     const token = await issueLoginToken(loginTokenStore, email);
     // Not awaited: response time shouldn't depend on the mail provider, and
     // a send failure isn't something to report back differently anyway.
-    sendSignInLinkEmail(email, token).catch((err) => {
-      console.error("[account] Sign-in email failed:", err);
-    });
+    after(() =>
+      sendSignInLinkEmail(email, token).catch((err) => {
+        console.error("[account] Sign-in email failed:", err);
+      }),
+    );
   } catch (err) {
     console.error("[account] Could not issue sign-in link:", err);
     return Response.json(

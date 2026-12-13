@@ -5,7 +5,7 @@ import type { WeeklyAvailability } from "@/src/lib/booking/types";
 import { generateSlots } from "@/src/lib/booking/slots";
 import { getBusyBlocks } from "@/src/lib/calendar/index";
 
-// Force the full Node.js runtime (never edge) — required on cPanel/Passenger.
+// Node.js runtime (never edge). On Cloudflare this runs under nodejs_compat.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 

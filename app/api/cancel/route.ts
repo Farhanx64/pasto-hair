@@ -3,8 +3,9 @@ import { getPayload } from "payload";
 
 import { deleteCalendarEvent, nyLocalToISO } from "@/src/lib/calendar/index";
 import { sendCancellationNotice } from "@/src/lib/notifications/index";
+import { after } from "next/server";
 
-// Force the full Node.js runtime (never edge) — required on cPanel/Passenger.
+// Node.js runtime (never edge). On Cloudflare this runs under nodejs_compat.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -97,18 +98,20 @@ export async function POST(request: Request) {
     });
 
     // Non-blocking: the cancellation already succeeded.
-    sendCancellationNotice({
-      customerName: booking.customerName,
-      customerEmail: booking.customerEmail,
-      customerPhone: booking.customerPhone,
-      service: booking.service,
-      localDate: booking.localDate,
-      localStartTime: booking.localStartTime,
-      localEndTime: booking.localEndTime,
-      totalPrice: booking.totalPrice,
-    }).catch((err) => {
-      console.error("[cancel] Owner cancellation notice failed (non-fatal):", err);
-    });
+    after(() =>
+      sendCancellationNotice({
+        customerName: booking.customerName,
+        customerEmail: booking.customerEmail,
+        customerPhone: booking.customerPhone,
+        service: booking.service,
+        localDate: booking.localDate,
+        localStartTime: booking.localStartTime,
+        localEndTime: booking.localEndTime,
+        totalPrice: booking.totalPrice,
+      }).catch((err) => {
+        console.error("[cancel] Owner cancellation notice failed (non-fatal):", err);
+      }),
+    );
 
     return Response.json({ success: true });
   } catch (err) {

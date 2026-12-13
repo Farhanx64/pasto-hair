@@ -2,10 +2,12 @@
  * Google Calendar integration — server-only module.
  * Never import this from client components or pages marked "use client".
  *
+ * Talks to the Calendar REST API with fetch (googleapis doesn't run on Workers).
+ *
  * Credentials are read from env vars:
- *   GOOGLE_CALENDAR_CLIENT_EMAIL
- *   GOOGLE_CALENDAR_PRIVATE_KEY
  *   GOOGLE_CALENDAR_ID
+ *   GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN (preferred)
+ *   GOOGLE_CALENDAR_CLIENT_EMAIL, GOOGLE_CALENDAR_PRIVATE_KEY (service account fallback)
  *
  * When any credential is missing, getBusyBlocks returns [] and
  * findEventBySubmissionId returns null. createCalendarEvent throws
@@ -15,10 +17,12 @@
 
 import "server-only";
 
-import { google } from "googleapis";
 import type { BusyBlock } from "../booking/types";
 
 const TIMEZONE = "America/New_York";
+const API = "https://www.googleapis.com/calendar/v3";
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const SCOPE = "https://www.googleapis.com/auth/calendar";
 
 function hasOAuthCreds(): boolean {
   return Boolean(
@@ -42,50 +46,95 @@ function isConfigured(): boolean {
   );
 }
 
-export function getCalendarClient() {
+export class CalendarApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
+let cachedToken: { value: string; expiresAt: number } | null = null;
+
+function base64url(input: ArrayBuffer | string): string {
+  const bytes =
+    typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function serviceAccountAssertion(): Promise<string> {
+  const clientEmail = process.env.GOOGLE_CALENDAR_CLIENT_EMAIL ?? "";
+  const pem = (process.env.GOOGLE_CALENDAR_PRIVATE_KEY ?? "").replace(/\\n/g, "\n");
+  const der = Uint8Array.from(
+    atob(pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "")),
+    (c) => c.charCodeAt(0),
+  );
+  const key = await crypto.subtle.importKey(
+    "pkcs8",
+    der,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claims = base64url(
+    JSON.stringify({ iss: clientEmail, scope: SCOPE, aud: TOKEN_URL, iat: now, exp: now + 3600 }),
+  );
+  const unsigned = `${header}.${claims}`;
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  return `${unsigned}.${base64url(sig)}`;
+}
+
+async function getAccessToken(): Promise<string> {
+  if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
+
   // Prefer OAuth2 user delegation: it acts as the calendar owner, so it can
   // invite attendees. A service account on a personal Gmail calendar cannot
   // invite attendees (that needs Google Workspace Domain-Wide Delegation) and
   // returns 403 on events.insert with attendees.
-  if (hasOAuthCreds()) {
-    const oauth2 = new google.auth.OAuth2(
-      process.env.GOOGLE_OAUTH_CLIENT_ID,
-      process.env.GOOGLE_OAUTH_CLIENT_SECRET,
-    );
-    oauth2.setCredentials({
-      refresh_token: process.env.GOOGLE_OAUTH_REFRESH_TOKEN,
-    });
-    return google.calendar({ version: "v3", auth: oauth2 });
+  const body = hasOAuthCreds()
+    ? new URLSearchParams({
+        grant_type: "refresh_token",
+        client_id: process.env.GOOGLE_OAUTH_CLIENT_ID ?? "",
+        client_secret: process.env.GOOGLE_OAUTH_CLIENT_SECRET ?? "",
+        refresh_token: process.env.GOOGLE_OAUTH_REFRESH_TOKEN ?? "",
+      })
+    : new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion: await serviceAccountAssertion(),
+      });
+
+  const res = await fetch(TOKEN_URL, { method: "POST", body });
+  if (!res.ok) {
+    throw new CalendarApiError(`Google token request failed: ${res.status}`, res.status);
   }
-
-  // Fallback: service account (freebusy/read works; cannot invite attendees).
-  const clientEmail = process.env.GOOGLE_CALENDAR_CLIENT_EMAIL ?? "";
-  const privateKey = (process.env.GOOGLE_CALENDAR_PRIVATE_KEY ?? "").replace(
-    /\\n/g,
-    "\n",
-  );
-
-  if (!clientEmail) {
-    throw new Error(
-      "Google Calendar is not configured: no OAuth credentials and GOOGLE_CALENDAR_CLIENT_EMAIL is empty",
-    );
-  }
-  if (!privateKey) {
-    throw new Error(
-      "Google Calendar is not configured: no OAuth credentials and GOOGLE_CALENDAR_PRIVATE_KEY is empty",
-    );
-  }
-
-  const auth = new google.auth.GoogleAuth({
-    credentials: {
-      client_email: clientEmail,
-      private_key: privateKey,
-    },
-    scopes: ["https://www.googleapis.com/auth/calendar"],
-  });
-
-  return google.calendar({ version: "v3", auth });
+  const data = (await res.json()) as { access_token: string; expires_in: number };
+  cachedToken = { value: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
+  return data.access_token;
 }
+
+async function calendarFetch<T>(path: string, init: RequestInit = {}): Promise<T | null> {
+  const token = await getAccessToken();
+  const res = await fetch(`${API}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      ...(init.headers ?? {}),
+    },
+  });
+  if (!res.ok) {
+    throw new CalendarApiError(`Google Calendar ${path} failed: ${res.status} ${await res.text()}`, res.status);
+  }
+  if (res.status === 204) return null;
+  return (await res.json()) as T;
+}
+
+const cal = (calendarId: string) => `/calendars/${encodeURIComponent(calendarId)}`;
 
 /**
  * Convert a NY local date + time string to a UTC ISO 8601 string.
@@ -167,23 +216,23 @@ export async function getBusyBlocks(
   }
 
   try {
-    const calendar = getCalendarClient();
-
     // Build full-day window boundaries in NY local time, converted to UTC
     const timeMin = nyLocalToISO(dateStr, "00:00");
     const timeMax = nyLocalToISO(dateStr, "23:59");
 
-    const response = await calendar.freebusy.query({
-      requestBody: {
+    const response = await calendarFetch<{
+      calendars?: Record<string, { busy?: { start?: string; end?: string }[] }>;
+    }>("/freeBusy", {
+      method: "POST",
+      body: JSON.stringify({
         timeMin,
         timeMax,
         timeZone: TIMEZONE,
         items: [{ id: calendarId }],
-      },
+      }),
     });
 
-    const busyIntervals =
-      response.data.calendars?.[calendarId]?.busy ?? [];
+    const busyIntervals = response?.calendars?.[calendarId]?.busy ?? [];
 
     const blocks: BusyBlock[] = busyIntervals.map((interval) => ({
       start: isoToNYTime(interval.start ?? ""),
@@ -235,16 +284,16 @@ export async function createCalendarEvent(
     addons,
   } = input;
 
-  const calendar = getCalendarClient();
-
   const attendees = guestEmail
     ? [{ email: guestEmail }]
     : undefined;
 
-  const response = await calendar.events.insert({
-    calendarId,
-    sendUpdates: guestEmail ? "all" : "none",
-    requestBody: {
+  const sendUpdates = guestEmail ? "all" : "none";
+  const response = await calendarFetch<{ id?: string }>(
+    `${cal(calendarId)}/events?sendUpdates=${sendUpdates}`,
+    {
+      method: "POST",
+      body: JSON.stringify({
       summary: title ?? `Booking — ${service}`,
       description: description ?? "",
       start: {
@@ -264,10 +313,11 @@ export async function createCalendarEvent(
           addons: addons.join(","),
         },
       },
+      }),
     },
-  });
+  );
 
-  const eventId = response.data.id;
+  const eventId = response?.id;
   if (!eventId) {
     throw new Error("Calendar event created but no ID returned");
   }
@@ -295,18 +345,14 @@ export async function deleteCalendarEvent(
     return false;
   }
 
-  const calendar = getCalendarClient();
-
   try {
-    await calendar.events.delete({
-      calendarId,
-      eventId,
-      sendUpdates: "all",
-    });
+    await calendarFetch(
+      `${cal(calendarId)}/events/${encodeURIComponent(eventId)}?sendUpdates=all`,
+      { method: "DELETE" },
+    );
     return true;
   } catch (err: unknown) {
-    const status = (err as { code?: number; status?: number })?.code
-      ?? (err as { response?: { status?: number } })?.response?.status;
+    const status = err instanceof CalendarApiError ? err.status : undefined;
     // Already deleted — idempotent, treat as success.
     if (status === 404 || status === 410) {
       return true;
@@ -331,22 +377,22 @@ export async function findEventBySubmissionId(
   }
 
   try {
-    const calendar = getCalendarClient();
-
     // Search ±24 hours around the date
     const centerDate = new Date(`${dateStr}T12:00:00Z`);
     const timeMin = new Date(centerDate.getTime() - 24 * 60 * 60 * 1000);
     const timeMax = new Date(centerDate.getTime() + 24 * 60 * 60 * 1000);
 
-    const listResponse = await calendar.events.list({
-      calendarId,
+    const params = new URLSearchParams({
       timeMin: timeMin.toISOString(),
       timeMax: timeMax.toISOString(),
-      privateExtendedProperty: [`submissionId=${submissionId}`],
-      singleEvents: true,
+      privateExtendedProperty: `submissionId=${submissionId}`,
+      singleEvents: "true",
     });
+    const listResponse = await calendarFetch<{ items?: { id?: string }[] }>(
+      `${cal(calendarId)}/events?${params.toString()}`,
+    );
 
-    const events = listResponse.data.items ?? [];
+    const events = listResponse?.items ?? [];
     if (events.length > 0 && events[0]?.id) {
       return events[0].id;
     }

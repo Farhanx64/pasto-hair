@@ -11,7 +11,7 @@ import {
 } from "@/src/lib/account/server";
 import { consumeLoginToken, createSession } from "@/src/lib/account/tokens";
 
-// Force the full Node.js runtime (never edge) — required on cPanel/Passenger.
+// Node.js runtime (never edge). On Cloudflare this runs under nodejs_compat.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 

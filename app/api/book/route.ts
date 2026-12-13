@@ -18,6 +18,7 @@ import { checkRateLimit, getClientIp } from "@/src/lib/booking/rate-limit";
 import { hasAcceptedTerms, isValidEmail } from "@/src/lib/booking/validation";
 import { checkPromoCode, normalizePromoCode } from "@/src/lib/booking/promo";
 import { claimPromoUse, releasePromoUse } from "@/src/lib/booking/promo-usage";
+import { after } from "next/server";
 
 // Public booking submission endpoint.
 //
@@ -28,7 +29,7 @@ import { claimPromoUse, releasePromoUse } from "@/src/lib/booking/promo-usage";
 // collection: every non-POST verb returned 405, so the admin panel could not
 // delete or edit a booking. Do not rename this back to `bookings`.
 
-// Force the full Node.js runtime (never edge) — required on cPanel/Passenger.
+// Node.js runtime (never edge). On Cloudflare this runs under nodejs_compat.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -416,11 +417,17 @@ export async function POST(request: Request) {
         email: businessSettings.email ?? undefined,
       },
     };
-    sendConfirmationEmail(emailData).catch((err) => {
-      console.error("[bookings] Confirmation email failed (non-fatal):", err);
-    });
-    sendOwnerNotification(emailData).catch((err) => {
-      console.error("[bookings] Owner notification failed (non-fatal):", err);
+    // after(): Workers can stop work once the response is sent, so the sends
+    // are registered to finish after it instead of floating.
+    after(async () => {
+      await Promise.all([
+        sendConfirmationEmail(emailData).catch((err) => {
+          console.error("[bookings] Confirmation email failed (non-fatal):", err);
+        }),
+        sendOwnerNotification(emailData).catch((err) => {
+          console.error("[bookings] Owner notification failed (non-fatal):", err);
+        }),
+      ]);
     });
 
     return Response.json({

@@ -1,27 +1,18 @@
 #!/usr/bin/env bash
 #
-# Promo announcement to past clients. Run ON the cPanel host:
+# Promo announcement to past clients. Run from a checkout on your own machine,
+# after `npx wrangler login`. It reads the live D1 database through wrangler.
 #
-#   ~/repositories/pasto-hair/scripts/promo-email.sh count     CODE1 CODE2
-#   ~/repositories/pasto-hair/scripts/promo-email.sh test  you@example.com CODE1 CODE2
-#   ~/repositories/pasto-hair/scripts/promo-email.sh send-all  CODE1 CODE2
+#   scripts/promo-email.sh count     CODE1 CODE2
+#   scripts/promo-email.sh test  you@example.com CODE1 CODE2
+#   scripts/promo-email.sh send-all  CODE1 CODE2
 #
-# Loads the node venv and .env the same way deploy.sh does (parsed, not
-# sourced — see the note there), then runs scripts/send-promo-email.ts.
+# Loads .env (parsed, not sourced), then runs scripts/send-promo-email.ts.
 #
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$APP_DIR"
-
-if [[ -z "${VIRTUAL_ENV:-}" ]]; then
-  ACTIVATE=$(ls -d "$HOME"/nodevenv/"${APP_DIR#"$HOME"/}"/*/bin/activate 2>/dev/null | head -1 || true)
-  [[ -n "$ACTIVATE" ]] || { echo "node venv activate script not found" >&2; exit 1; }
-  set +u
-  # shellcheck disable=SC1090
-  source "$ACTIVATE"
-  set -u
-fi
 
 [[ -f .env ]] || { echo ".env missing" >&2; exit 1; }
 while IFS= read -r line || [[ -n "$line" ]]; do
@@ -39,6 +30,6 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   export "$key=$val"
 done < .env
 
-# production: no dev schema push against the live database. react-server: the
+# production: no dev schema push, and wrangler hands over the remote D1/R2. react-server: the
 # email templates import "server-only" (see scripts/preview-emails.ts).
-NODE_ENV=production node --conditions=react-server --import tsx/esm scripts/send-promo-email.ts "$@"
+NODE_ENV=production npx tsx --conditions=react-server scripts/send-promo-email.ts "$@"

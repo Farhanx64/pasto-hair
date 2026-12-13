@@ -1,0 +1,42 @@
+name: Deploy to Cloudflare
+
+# Manual only for now. Switch to `push: branches: [main]` after cutover.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      # Applies pending Payload migrations to the remote D1 database.
+      - name: Migrate database
+        run: npm run deploy:database
+        env:
+          NODE_ENV: production
+
+      - name: Build and deploy Worker
+        run: npm run deploy:app
+        env:
+          NODE_ENV: production
+          PAYLOAD_SECRET: build-placeholder-not-used-at-runtime

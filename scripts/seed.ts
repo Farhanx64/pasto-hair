@@ -2,9 +2,8 @@
  * Seed script for Pasto Hair Payload CMS
  *
  * Run with:
- *   export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" && \
- *   set -a && . ./.env && set +a && \
- *   NODE_ENV=production node --import tsx/esm scripts/seed.ts
+ *   set -a && . ./.env && set +a && npx tsx scripts/seed.ts
+ * Add NODE_ENV=production to seed the remote D1 database (needs `wrangler login`).
  *
  * NODE_ENV=production prevents Payload from running pushDevSchema (which would
  * fail with "index already exists" errors on a previously-migrated database).
