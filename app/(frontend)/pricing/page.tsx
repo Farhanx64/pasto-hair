@@ -96,7 +96,7 @@ export default async function PricingPage() {
               >
                 Pricing
               </h1>
-              <p className="font-[family-name:var(--font-montserrat)] text-[#8a8f98] leading-relaxed">
+              <p className="font-[family-name:var(--font-montserrat)] text-muted leading-relaxed">
                 Transparent pricing. No hidden fees. Just sharp cuts and honest work.
               </p>
             </Reveal>
@@ -114,7 +114,7 @@ export default async function PricingPage() {
                   <p className="font-[family-name:var(--font-oswald)] text-lg uppercase tracking-wide text-foreground mb-2">
                     Services coming soon
                   </p>
-                  <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98]">
+                  <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted">
                     Our menu is being sharpened. Check back shortly — or reach out and
                     we&apos;ll walk you through what&apos;s available.
                   </p>
@@ -168,7 +168,7 @@ export default async function PricingPage() {
               {/* Add-ons */}
               {addons.length > 0 && (
                 <GlassCard className="px-5 py-4" hover={false}>
-                  <h3 className="font-[family-name:var(--font-oswald)] text-sm font-semibold uppercase tracking-widest text-[#8a8f98] mb-3">
+                  <h3 className="font-[family-name:var(--font-oswald)] text-sm font-semibold uppercase tracking-widest text-muted mb-3">
                     Add-ons
                   </h3>
                   <ul className="flex flex-col">
@@ -176,13 +176,13 @@ export default async function PricingPage() {
                       <li
                         key={addon.id}
                         className="flex items-center justify-between gap-3 py-2.5 border-t first:border-t-0"
-                        style={{ borderColor: "rgba(255,255,255,0.06)" }}
+                        style={{ borderColor: "rgb(var(--tint-rgb)/0.06)" }}
                       >
                         <span className="font-[family-name:var(--font-montserrat)] text-sm text-foreground min-w-0 truncate">
                           {addon.name}
                         </span>
                         <span className="flex items-center gap-3 flex-shrink-0">
-                          <span className="font-[family-name:var(--font-montserrat)] text-xs text-[#8a8f98] tabular-nums">
+                          <span className="font-[family-name:var(--font-montserrat)] text-xs text-muted tabular-nums">
                             +{addon.durationMinutes} min
                           </span>
                           <span
@@ -237,7 +237,7 @@ function ServiceRow({ service, index }: { service: Service; index: number }) {
             {service.name}
           </h3>
           {service.description && (
-            <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98] mt-0.5">
+            <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted mt-0.5">
               {service.description}
             </p>
           )}
@@ -245,8 +245,8 @@ function ServiceRow({ service, index }: { service: Service; index: number }) {
       </div>
       <div className="flex items-center gap-4 flex-shrink-0 pl-9 sm:pl-0">
         <span
-          className="font-[family-name:var(--font-montserrat)] text-xs px-2.5 py-1 rounded-full text-[#8a8f98] tabular-nums"
-          style={{ background: "rgba(255,255,255,0.06)" }}
+          className="font-[family-name:var(--font-montserrat)] text-xs px-2.5 py-1 rounded-full text-muted tabular-nums"
+          style={{ background: "rgb(var(--tint-rgb)/0.06)" }}
         >
           {service.durationMinutes} min
         </span>

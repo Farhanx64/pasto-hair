@@ -12,10 +12,44 @@
   --accent: #bb86fc;
   --accent-strong: #6d5dfc;
   --champagne: #e8dcc4;
-  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-hairline: rgb(var(--tint-rgb)/0.08);
   --border-accent: color-mix(in srgb, var(--accent) 25%, transparent);
   --ring: color-mix(in srgb, var(--accent) 50%, transparent);
   --destructive: #f87171;
+  --destructive-rgb: 248 113 113;
+  /* Overlays and hairlines: rgb(var(--tint-rgb) / alpha). */
+  --tint-rgb: 255 255 255;
+  --deep-rgb: 5 5 6;
+  --fg-rgb: 237 237 237;
+  --btn-from: var(--accent);
+  --btn-to: var(--accent-strong);
+  --btn-text: var(--background);
+  color-scheme: dark;
+}
+
+/* Light theme (toggle in the navbar). Fibonacci HSB palette at hue 265:
+   background H265 S5 B100, primary H265 S55 B89 (#9a66e3), accent H49 S55 B89
+   (#e3cc66). Text colors step brightness down the sequence to pass WCAG AA.
+   Higher specificity than the admin's html:root overrides, which stay dark-only. */
+html:root[data-theme="light"] {
+  --background: #f8f2ff;
+  --bg-deep: #eee6fa;
+  --bg-elevated: #ffffff;
+  --foreground: #5f3f8c;
+  --muted: #4c4457;
+  --accent: #430f8c;
+  --accent-strong: #5f3f8c;
+  --champagne: #57490a;
+  --destructive: #b42318;
+  --destructive-rgb: 180 35 24;
+  --tint-rgb: 95 63 140;
+  --deep-rgb: 248 242 255;
+  --fg-rgb: 95 63 140;
+  /* Book Now: formula accent gold with the deepest ink as its label. */
+  --btn-from: #e3cc66;
+  --btn-to: #e3be19;
+  --btn-text: #3b2757;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -93,7 +127,7 @@ body::after {
   font-family: var(--font-montserrat), sans-serif;
   font-size: 0.9375rem;
   line-height: 1.75;
-  color: rgba(237, 237, 237, 0.8);
+  color: rgb(var(--fg-rgb)/0.8);
 }
 .legal-prose > * + * {
   margin-top: 1rem;

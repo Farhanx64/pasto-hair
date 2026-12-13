@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/pricing", label: "Pricing" },
@@ -29,7 +30,7 @@ export function Navbar() {
         background: "color-mix(in srgb, var(--background) 85%, transparent)",
         backdropFilter: "blur(16px)",
         WebkitBackdropFilter: "blur(16px)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        borderBottom: "1px solid rgb(var(--tint-rgb)/0.06)",
       }}
     >
       <div className="max-w-[1200px] w-full mx-auto flex items-center justify-between">
@@ -61,11 +62,14 @@ export function Navbar() {
               {label}
             </NavLink>
           ))}
+          <ThemeToggle className="-mx-3" />
           <Link href="/booking" onClick={close}>
             <Button variant="primary" size="sm">Book Now</Button>
           </Link>
         </nav>
 
+        <div className="md:hidden flex items-center gap-1">
+        <ThemeToggle />
         {/* Mobile hamburger */}
         <button
           onClick={toggle}
@@ -76,6 +80,7 @@ export function Navbar() {
         >
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
+        </div>
       </div>
 
       {/* Mobile slide-down menu — transform+opacity (GPU-composited, no layout thrash) */}
@@ -87,7 +92,7 @@ export function Navbar() {
           background: "color-mix(in srgb, var(--background) 97%, transparent)",
           backdropFilter: "blur(16px)",
           WebkitBackdropFilter: "blur(16px)",
-          borderBottom: mobileOpen ? "1px solid rgba(255,255,255,0.06)" : "none",
+          borderBottom: mobileOpen ? "1px solid rgb(var(--tint-rgb)/0.06)" : "none",
           // GPU-composited animation — no max-height/height thrash
           transform: mobileOpen ? "translateY(0)" : "translateY(-8px)",
           opacity: mobileOpen ? 1 : 0,
@@ -132,7 +137,7 @@ function NavLink({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={`font-[family-name:var(--font-montserrat)] text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50 rounded ${
-        active ? "text-accent" : "text-[#8a8f98] hover:text-foreground"
+        active ? "text-accent" : "text-muted hover:text-foreground"
       }`}
     >
       {children}
@@ -156,7 +161,7 @@ function MobileNavLink({
       href={href}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      className={`font-[family-name:var(--font-montserrat)] text-base font-medium transition-colors duration-150 px-3 py-3 rounded-lg hover:bg-[rgba(255,255,255,0.04)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50 [touch-action:manipulation] ${
+      className={`font-[family-name:var(--font-montserrat)] text-base font-medium transition-colors duration-150 px-3 py-3 rounded-lg hover:bg-[rgb(var(--tint-rgb)/0.04)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50 [touch-action:manipulation] ${
         active ? "text-accent" : "text-foreground hover:text-accent"
       }`}
     >

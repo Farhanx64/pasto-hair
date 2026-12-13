@@ -66,7 +66,7 @@ export default async function GalleryPage() {
             >
               GALLERY
             </h1>
-            <p className="font-[family-name:var(--font-montserrat)] text-[#8a8f98] leading-relaxed">
+            <p className="font-[family-name:var(--font-montserrat)] text-muted leading-relaxed">
               Fades, tapers, and clean line-ups from the chair. A closer look at
               the cuts we send back out the door.
             </p>
@@ -91,11 +91,11 @@ export default async function GalleryPage() {
                 <h2 className="font-[family-name:var(--font-oswald)] text-2xl font-semibold uppercase tracking-wide text-foreground">
                   Being curated
                 </h2>
-                <p className="font-[family-name:var(--font-montserrat)] text-[#8a8f98] leading-relaxed">
+                <p className="font-[family-name:var(--font-montserrat)] text-muted leading-relaxed">
                   The gallery is being curated. Fresh cuts from the shop land
                   here soon.
                 </p>
-                <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98] leading-relaxed">
+                <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted leading-relaxed">
                   In the meantime, catch the latest work on Instagram — the link
                   lives in the footer below.
                 </p>
@@ -157,7 +157,7 @@ function GalleryTile({ item }: { item: GalleryItem & { image: Media } }) {
   return (
     <figure
       className="group relative overflow-hidden rounded-2xl"
-      style={{ border: "1px solid rgba(255,255,255,0.08)" }}
+      style={{ border: "1px solid rgb(var(--tint-rgb)/0.08)" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -199,7 +199,7 @@ function GalleryTile({ item }: { item: GalleryItem & { image: Media } }) {
               {tags.map((tag, i) => (
                 <span
                   key={`${tag}-${i}`}
-                  className="font-[family-name:var(--font-montserrat)] text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8a8f98]"
+                  className="font-[family-name:var(--font-montserrat)] text-[10px] font-semibold uppercase tracking-[0.18em] text-muted"
                 >
                   {tag}
                 </span>

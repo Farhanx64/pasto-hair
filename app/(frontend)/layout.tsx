@@ -3,6 +3,7 @@ import { Oswald, Montserrat } from "next/font/google";
 import "../globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { ThemeStyle } from "@/components/layout/ThemeStyle";
+import { THEME_INIT_SCRIPT } from "@/components/layout/ThemeToggle";
 
 const oswald = Oswald({
   variable: "--font-oswald",
@@ -29,9 +30,11 @@ export default function FrontendLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${oswald.variable} ${montserrat.variable} h-full antialiased`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <ThemeStyle />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">

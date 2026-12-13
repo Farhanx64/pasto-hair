@@ -167,7 +167,7 @@ export default async function HomePage() {
 
         {/* Scroll hint */}
         <div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[#8a8f98]"
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted"
           aria-hidden="true"
         >
           <span className="font-[family-name:var(--font-montserrat)] text-xs uppercase tracking-widest">
@@ -212,7 +212,7 @@ export default async function HomePage() {
                   <h3 className="font-[family-name:var(--font-oswald)] text-2xl sm:text-3xl font-semibold uppercase tracking-wide text-foreground">
                     {featuredProp.headline}
                   </h3>
-                  <p className="mt-3 font-[family-name:var(--font-montserrat)] text-base text-[#8a8f98] leading-relaxed">
+                  <p className="mt-3 font-[family-name:var(--font-montserrat)] text-base text-muted leading-relaxed">
                     {featuredProp.description}
                   </p>
                 </div>
@@ -241,7 +241,7 @@ export default async function HomePage() {
                       <h3 className="font-[family-name:var(--font-oswald)] text-xl font-semibold uppercase tracking-wide text-foreground">
                         {headline}
                       </h3>
-                      <p className="mt-2 font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98] leading-relaxed">
+                      <p className="mt-2 font-[family-name:var(--font-montserrat)] text-sm text-muted leading-relaxed">
                         {description}
                       </p>
                     </div>
@@ -256,7 +256,7 @@ export default async function HomePage() {
       {/* ── Featured services ── */}
       <section
         className="py-24 px-4 sm:px-6 lg:px-8"
-        style={{ background: "rgba(5,5,6,0.4)" }}
+        style={{ background: "rgb(var(--deep-rgb)/0.4)" }}
       >
         <div className="max-w-[1200px] mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-12">
@@ -264,7 +264,7 @@ export default async function HomePage() {
               <h2 className="font-[family-name:var(--font-oswald)] text-2xl sm:text-3xl font-semibold uppercase tracking-widest text-foreground">
                 Services
               </h2>
-              <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98] mt-1">
+              <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted mt-1">
                 {eveningRates ? `Evening rates: ${eveningRates}.` : null}
                 {weekendRates ? ` ${weekendRates}.` : null}
               </p>
@@ -279,7 +279,7 @@ export default async function HomePage() {
 
           {services.length === 0 ? (
             <div className="text-center py-16">
-              <p className="font-[family-name:var(--font-montserrat)] text-[#8a8f98]">
+              <p className="font-[family-name:var(--font-montserrat)] text-muted">
                 Services coming soon.
               </p>
             </div>
@@ -293,7 +293,7 @@ export default async function HomePage() {
                         {service.name}
                       </h3>
                       {service.description && (
-                        <p className="font-[family-name:var(--font-montserrat)] text-xs text-[#8a8f98] mt-1 leading-relaxed">
+                        <p className="font-[family-name:var(--font-montserrat)] text-xs text-muted mt-1 leading-relaxed">
                           {service.description}
                         </p>
                       )}
@@ -307,8 +307,8 @@ export default async function HomePage() {
                         ${service.price}
                       </span>
                       <span
-                        className="font-[family-name:var(--font-montserrat)] text-xs px-2.5 py-1 rounded-full text-[#8a8f98]"
-                        style={{ background: "rgba(255,255,255,0.06)" }}
+                        className="font-[family-name:var(--font-montserrat)] text-xs px-2.5 py-1 rounded-full text-muted"
+                        style={{ background: "rgb(var(--tint-rgb)/0.06)" }}
                       >
                         {service.durationMinutes} min
                       </span>
@@ -430,7 +430,7 @@ export default async function HomePage() {
                     <Link
                       key={item.id}
                       href="/gallery"
-                      className={`group relative overflow-hidden rounded-2xl border border-[rgba(255,255,255,0.08)] aspect-square focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50 ${
+                      className={`group relative overflow-hidden rounded-2xl border border-[rgb(var(--tint-rgb)/0.08)] aspect-square focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50 ${
                         isFeatured
                           ? "col-span-2 md:col-span-2 md:row-span-2 md:aspect-auto"
                           : ""
@@ -455,8 +455,8 @@ export default async function HomePage() {
           ) : (
             <Reveal>
               <GlassCard className="py-20 px-6 flex flex-col items-center text-center gap-5">
-                <Images size={48} color="#8a8f98" strokeWidth={1} />
-                <p className="font-[family-name:var(--font-montserrat)] text-[#8a8f98] max-w-sm">
+                <Images size={48} color="currentColor" className="text-muted" strokeWidth={1} />
+                <p className="font-[family-name:var(--font-montserrat)] text-muted max-w-sm">
                   Fresh cuts are shot in the chair and posted here as they happen.
                   New work is on the way.
                 </p>

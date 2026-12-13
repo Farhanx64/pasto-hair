@@ -77,7 +77,7 @@ export default async function AccountPage() {
               >
                 {customer ? "Account" : "Sign in"}
               </h1>
-              <p className="font-[family-name:var(--font-montserrat)] text-[#8a8f98] leading-relaxed">
+              <p className="font-[family-name:var(--font-montserrat)] text-muted leading-relaxed">
                 {customer
                   ? "Your appointments and details, in one place."
                   : "See your upcoming appointments, cancel or rebook in a tap. You don't need an account to book."}
@@ -152,7 +152,7 @@ async function SignedIn({ customer }: { customer: Customer }) {
           </h2>
           {upcoming.length === 0 ? (
             <GlassCard className="px-6 py-8" hover={false}>
-              <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98] mb-5">
+              <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted mb-5">
                 Nothing on the books yet.
               </p>
               <Link href="/booking" className="inline-block rounded-full">
@@ -196,7 +196,7 @@ async function SignedIn({ customer }: { customer: Customer }) {
 
       <aside className="mt-12 lg:mt-0 lg:sticky lg:top-24 self-start flex flex-col gap-4">
         <GlassCard className="px-5 py-6" hover={false}>
-          <h2 className="font-[family-name:var(--font-oswald)] text-sm font-semibold uppercase tracking-widest text-[#8a8f98] mb-1">
+          <h2 className="font-[family-name:var(--font-oswald)] text-sm font-semibold uppercase tracking-widest text-muted mb-1">
             Your details
           </h2>
           <p className="font-[family-name:var(--font-montserrat)] text-sm text-foreground mb-5 break-all">
@@ -206,7 +206,7 @@ async function SignedIn({ customer }: { customer: Customer }) {
             initialName={customer.name || latest?.customerName || ""}
             initialPhone={customer.phone || latest?.customerPhone || ""}
           />
-          <p className="mt-4 font-[family-name:var(--font-montserrat)] text-xs leading-5 text-[#8a8f98]">
+          <p className="mt-4 font-[family-name:var(--font-montserrat)] text-xs leading-5 text-muted">
             Used to fill in the booking form for you.
           </p>
         </GlassCard>
@@ -239,12 +239,12 @@ function BookingRow({
           <h3
             className={`font-[family-name:var(--font-oswald)] text-lg font-semibold uppercase tracking-wide ${
               muted ? "text-foreground/80" : "text-champagne"
-            } ${cancelled ? "line-through decoration-[#f87171]" : ""}`}
+            } ${cancelled ? "line-through decoration-[var(--destructive)]" : ""}`}
           >
             {formatDateLong(booking.localDate)}
           </h3>
           {cancelled && (
-            <span className="font-[family-name:var(--font-montserrat)] text-[11px] font-semibold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full text-[#f87171] bg-[rgba(248,113,113,0.08)]">
+            <span className="font-[family-name:var(--font-montserrat)] text-[11px] font-semibold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full text-destructive bg-[rgb(var(--destructive-rgb)/0.08)]">
               Cancelled
             </span>
           )}
@@ -252,7 +252,7 @@ function BookingRow({
         <p className="font-[family-name:var(--font-montserrat)] text-sm font-semibold text-foreground mt-0.5">
           {formatTime(booking.localStartTime)} – {formatTime(booking.localEndTime)} ET
         </p>
-        <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98] mt-0.5">
+        <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted mt-0.5">
           {description} · ${booking.totalPrice}
         </p>
       </div>
@@ -266,7 +266,7 @@ function BookingRow({
         {cancelHref && (
           <Link
             href={cancelHref}
-            className="font-[family-name:var(--font-montserrat)] text-xs font-semibold uppercase tracking-[0.1em] text-[#f87171] rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
+            className="font-[family-name:var(--font-montserrat)] text-xs font-semibold uppercase tracking-[0.1em] text-destructive rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
           >
             Cancel
           </Link>

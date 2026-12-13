@@ -68,7 +68,7 @@ export default async function TermsPage() {
                 Terms of Service
               </h1>
               {legal?.termsUpdatedAt && (
-                <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98]">
+                <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted">
                   Last updated {formatUpdated(legal.termsUpdatedAt)}
                 </p>
               )}
@@ -86,7 +86,7 @@ export default async function TermsPage() {
               <p className="font-[family-name:var(--font-oswald)] text-lg uppercase tracking-wide text-foreground mb-2">
                 Terms coming soon
               </p>
-              <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98]">
+              <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted">
                 We&apos;re putting the finishing touches on these. Questions in the meantime?
                 Reach out and we&apos;ll walk you through how booking works.
               </p>
@@ -96,7 +96,7 @@ export default async function TermsPage() {
           {/* Contact — from Business Settings, so it stays current when the terms don't */}
           {contact.length > 0 && (
             <GlassCard className="mt-4 px-6 sm:px-10 py-6" hover={false}>
-              <h2 className="font-[family-name:var(--font-oswald)] text-sm font-semibold uppercase tracking-widest text-[#8a8f98] mb-4">
+              <h2 className="font-[family-name:var(--font-oswald)] text-sm font-semibold uppercase tracking-widest text-muted mb-4">
                 Get in touch
               </h2>
               <ul className="flex flex-col gap-3">

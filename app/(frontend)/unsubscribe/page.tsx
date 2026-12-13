@@ -24,11 +24,11 @@ export default async function UnsubscribePage({ searchParams }: Args) {
 
   return (
     <main className="min-h-dvh flex items-center justify-center px-5 py-24">
-      <div className="w-full max-w-[440px] rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.04)] p-8 text-center backdrop-blur-[12px]">
+      <div className="w-full max-w-[440px] rounded-2xl border border-[rgb(var(--tint-rgb)/0.08)] bg-[rgb(var(--tint-rgb)/0.04)] p-8 text-center backdrop-blur-[12px]">
         <h1 className="font-[family-name:var(--font-oswald)] text-2xl uppercase tracking-[0.05em] text-foreground">
           {email ? "Unsubscribe" : "Link not valid"}
         </h1>
-        <p className="mt-3 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-[#8a8f98] wrap-anywhere">
+        <p className="mt-3 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted wrap-anywhere">
           {email ? (
             <>
               Stop promo emails to <span className="text-foreground">{email}</span>? You&rsquo;ll still

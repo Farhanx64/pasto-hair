@@ -41,7 +41,7 @@ export function UnsubscribeConfirm({ e, t }: { e: string; t: string }) {
       <p
         role="status"
         aria-live="polite"
-        className="mt-6 rounded-xl border border-[rgba(255,255,255,0.08)] bg-[#0f0f12] p-5 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-[#8a8f98]"
+        className="mt-6 rounded-xl border border-[rgb(var(--tint-rgb)/0.08)] bg-bg-elevated p-5 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted"
       >
         <span className="block font-[family-name:var(--font-oswald)] text-lg uppercase tracking-[0.05em] text-champagne">
           You&rsquo;re unsubscribed
@@ -56,7 +56,7 @@ export function UnsubscribeConfirm({ e, t }: { e: string; t: string }) {
       {state === "error" && (
         <p
           role="alert"
-          className="mb-4 rounded-xl border border-[rgba(248,113,113,0.3)] bg-[rgba(248,113,113,0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
+          className="mb-4 rounded-xl border border-[rgb(var(--destructive-rgb)/0.3)] bg-[rgb(var(--destructive-rgb)/0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
         >
           {error}
         </p>

@@ -47,11 +47,11 @@ function Shell({ children }: { children: React.ReactNode }) {
 function Message({ title, body }: { title: string; body: string }) {
   return (
     <Shell>
-      <div className="rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.04)] p-8 text-center backdrop-blur-[12px]">
+      <div className="rounded-2xl border border-[rgb(var(--tint-rgb)/0.08)] bg-[rgb(var(--tint-rgb)/0.04)] p-8 text-center backdrop-blur-[12px]">
         <h1 className="font-[family-name:var(--font-oswald)] text-2xl uppercase tracking-[0.05em] text-foreground">
           {title}
         </h1>
-        <p className="mt-3 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-[#8a8f98]">
+        <p className="mt-3 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted">
           {body}
         </p>
         <a
@@ -114,8 +114,8 @@ export default async function CancelPage({ params }: Args) {
 
   return (
     <Shell>
-      <div className="rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.04)] p-8 backdrop-blur-[12px]">
-        <p className="font-[family-name:var(--font-oswald)] text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f87171]">
+      <div className="rounded-2xl border border-[rgb(var(--tint-rgb)/0.08)] bg-[rgb(var(--tint-rgb)/0.04)] p-8 backdrop-blur-[12px]">
+        <p className="font-[family-name:var(--font-oswald)] text-[11px] font-semibold uppercase tracking-[0.18em] text-destructive">
           Cancel appointment
         </p>
 
@@ -126,19 +126,19 @@ export default async function CancelPage({ params }: Args) {
           {formatTime(booking.localStartTime)} – {formatTime(booking.localEndTime)} ET
         </p>
 
-        <div className="mt-6 rounded-xl border border-[rgba(255,255,255,0.08)] bg-[#0f0f12] p-5">
+        <div className="mt-6 rounded-xl border border-[rgb(var(--tint-rgb)/0.08)] bg-bg-elevated p-5">
           <dl className="space-y-2.5 font-[family-name:var(--font-montserrat)] text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-[#8a8f98]">Service</dt>
+              <dt className="text-muted">Service</dt>
               <dd className="text-right font-medium text-foreground">
                 {booking.service}
                 {addons.length > 0 && (
-                  <span className="text-[#8a8f98]"> + {addons.join(", ")}</span>
+                  <span className="text-muted"> + {addons.join(", ")}</span>
                 )}
               </dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-[#8a8f98]">Booked for</dt>
+              <dt className="text-muted">Booked for</dt>
               <dd className="text-right font-medium text-foreground">{booking.customerName}</dd>
             </div>
           </dl>
@@ -147,7 +147,7 @@ export default async function CancelPage({ params }: Args) {
         {tooLate ? (
           <p
             role="alert"
-            className="mt-6 rounded-xl border border-[rgba(248,113,113,0.3)] bg-[rgba(248,113,113,0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
+            className="mt-6 rounded-xl border border-[rgb(var(--destructive-rgb)/0.3)] bg-[rgb(var(--destructive-rgb)/0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
           >
             It&rsquo;s too close to your appointment to cancel online. Please give us a call
             and we&rsquo;ll take care of it.

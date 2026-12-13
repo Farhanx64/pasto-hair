@@ -10,8 +10,8 @@ export function Footer({ hideMobileCTA = false }: { hideMobileCTA?: boolean } = 
       <footer
         className="relative mt-auto py-16 px-4 sm:px-6 lg:px-8"
         style={{
-          background: "rgba(5,5,6,0.8)",
-          borderTop: "1px solid rgba(255,255,255,0.06)",
+          background: "rgb(var(--deep-rgb)/0.8)",
+          borderTop: "1px solid rgb(var(--tint-rgb)/0.06)",
         }}
       >
         <div className="max-w-[1200px] mx-auto flex flex-col items-center gap-10 text-center pb-safe">
@@ -24,7 +24,7 @@ export function Footer({ hideMobileCTA = false }: { hideMobileCTA?: boolean } = 
               height={80}
               className="object-contain opacity-90"
             />
-            <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98] max-w-xs">
+            <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted max-w-xs">
               Built for sharp cuts and sharper presence.
             </p>
           </div>
@@ -67,7 +67,7 @@ export function Footer({ hideMobileCTA = false }: { hideMobileCTA?: boolean } = 
           </Link>
 
           {/* Legal */}
-          <p className="font-[family-name:var(--font-montserrat)] text-xs text-[#8a8f98]/60">
+          <p className="font-[family-name:var(--font-montserrat)] text-xs text-muted/60">
             &copy; {new Date().getFullYear()} Pasto Hair. All rights reserved.
           </p>
         </div>
@@ -81,7 +81,7 @@ export function Footer({ hideMobileCTA = false }: { hideMobileCTA?: boolean } = 
             background: "color-mix(in srgb, var(--background) 95%, transparent)",
             backdropFilter: "blur(16px)",
             WebkitBackdropFilter: "blur(16px)",
-            borderTop: "1px solid rgba(255,255,255,0.08)",
+            borderTop: "1px solid rgb(var(--tint-rgb)/0.08)",
             paddingBottom: "max(12px, env(safe-area-inset-bottom))",
           }}
         >
@@ -100,7 +100,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <Link
       href={href}
-      className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98] hover:text-foreground transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50 rounded"
+      className="font-[family-name:var(--font-montserrat)] text-sm text-muted hover:text-foreground transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50 rounded"
     >
       {children}
     </Link>
@@ -122,8 +122,8 @@ function SocialLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="flex items-center justify-center w-10 h-10 rounded-full text-[#8a8f98] hover:text-accent transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
-      style={{ background: "rgba(255,255,255,0.04)" }}
+      className="flex items-center justify-center w-10 h-10 rounded-full text-muted hover:text-accent transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
+      style={{ background: "rgb(var(--tint-rgb)/0.04)" }}
     >
       {children}
     </a>
