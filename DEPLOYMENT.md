@@ -14,49 +14,55 @@ The Worker starts on Workers Free. Free allows 10 ms of CPU per request. If
 pages or the admin fail with error 1102 (CPU limit), move the account to
 Workers Paid ($5/month, 30 s CPU). Nothing else in the code changes.
 
-## One-time setup
+## Deploying from GitHub
+
+`.github/workflows/deploy-cloudflare.yml` runs on every push to the
+`cloudflare` branch. It skips until these repository secrets exist:
+
+- `CLOUDFLARE_API_TOKEN`: account token with Workers Scripts Edit, D1 Edit,
+  Workers R2 Storage Edit and Account Settings Read.
+- `CLOUDFLARE_ACCOUNT_ID`
+- `PAYLOAD_SECRET`: the old host's value if you still have it (it signs the
+  unsubscribe links already sent), otherwise a new long random string.
+
+Optional secrets, copied to the Worker when set: `NEXT_PUBLIC_SITE_URL`,
+`RESEND_API_KEY`, `EMAIL_FROM`, `OWNER_EMAIL`, `MARKETING_EMAIL_FROM`,
+`GOOGLE_CALENDAR_ID`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`,
+`GOOGLE_OAUTH_REFRESH_TOKEN`, `GOOGLE_CALENDAR_CLIENT_EMAIL`,
+`GOOGLE_CALENDAR_PRIVATE_KEY`.
+
+Each run creates the D1 database and R2 bucket if they don't exist (R2 has
+to be turned on in the dashboard first), runs migrations, seeds starter
+content on a brand-new database, deploys, then sets the Worker's secrets.
+The database id is filled into `wrangler.jsonc` during the run only.
+
+After the first deploy, open `/admin` on the workers.dev address straight
+away and create the owner account: until one exists, anyone who finds the
+address can.
+
+## Deploying from your own computer
 
 ```bash
 npm ci
 npx wrangler login
-npx wrangler d1 create pasto-hair-db        # copy database_id into wrangler.jsonc
+npx wrangler d1 create pasto-hair-db        # put the id in wrangler.jsonc locally, don't commit it
 npx wrangler r2 bucket create pasto-hair-media
-```
-
-Secrets (one at a time, each prompts for the value):
-
-```bash
-npx wrangler secret put PAYLOAD_SECRET      # same value as the old host
-npx wrangler secret put RESEND_API_KEY
-npx wrangler secret put GOOGLE_CALENDAR_ID
-npx wrangler secret put GOOGLE_OAUTH_CLIENT_ID
-npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET
-npx wrangler secret put GOOGLE_OAUTH_REFRESH_TOKEN
-npx wrangler secret put EMAIL_FROM
-npx wrangler secret put OWNER_EMAIL
-npx wrangler secret put MARKETING_EMAIL_FROM
-npx wrangler secret put NEXT_PUBLIC_SITE_URL
-```
-
-## Deploy
-
-From a machine signed in with `wrangler login`:
-
-```bash
+npx wrangler secret put PAYLOAD_SECRET      # and the others above
 NODE_ENV=production npm run deploy
 ```
-
-That runs Payload migrations against the remote D1 database, then builds
-and uploads the Worker. The GitHub workflow `Deploy to Cloudflare` does the
-same; it needs the repository secrets `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID`.
 
 Test the production build locally in workerd first with `npm run preview`.
 
 ## Moving the data from the old host
 
-Do this on the new, empty D1 database before the first deploy, so the old
-tables and their migration history come over as they are.
+The old tables and their migration history come over as they are, so the
+import goes into an empty D1 database. The test deploys will already have
+made one, so start by replacing it:
+
+```bash
+npx wrangler d1 delete pasto-hair-db
+npx wrangler d1 create pasto-hair-db --update-config=false
+```
 
 1. Stop taking bookings for a few minutes, or pick a quiet hour.
 2. Copy the SQLite file down from the old host.
@@ -67,7 +73,8 @@ tables and their migration history come over as they are.
    npx wrangler d1 execute pasto-hair-db --remote --file=old.sql
    ```
 4. Run the migrations. Only the new Cloudflare one should run; it adds the R2
-   key column to media and drops the unused focal point columns:
+   key column to media and drops the unused focal point columns. The deploy
+   workflow does this, or locally with the new id in `wrangler.jsonc`:
    ```bash
    NODE_ENV=production npm run deploy:database
    ```
@@ -75,8 +82,9 @@ tables and their migration history come over as they are.
    ```bash
    for f in media/*; do npx wrangler r2 object put "pasto-hair-media/$(basename "$f")" --file="$f" --remote; done
    ```
-6. Deploy (`NODE_ENV=production npm run deploy:app`), then open the
-   workers.dev address and check the gallery, a booking and the admin.
+6. Re-run the deploy workflow (or `NODE_ENV=production npm run deploy:app`
+   with the new id in your local `wrangler.jsonc`), then check the gallery, a
+   booking and the admin on the workers.dev address.
 
 ## Building or previewing without a Cloudflare login
 
