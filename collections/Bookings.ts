@@ -4,7 +4,7 @@ export const Bookings: CollectionConfig = {
   slug: "bookings",
   admin: {
     useAsTitle: "customerName",
-    defaultColumns: ["customerName", "service", "localDate", "localStartTime", "status"],
+    defaultColumns: ["customerName", "service", "localDate", "localStartTime", "status", "paymentStatus"],
   },
   hooks: {
     afterChange: [
@@ -166,6 +166,36 @@ export const Bookings: CollectionConfig = {
     {
       name: "calendarEventId",
       type: "text",
+    },
+    {
+      name: "paymentStatus",
+      type: "select",
+      defaultValue: "unpaid",
+      options: [
+        { label: "Unpaid", value: "unpaid" },
+        { label: "Paid", value: "paid" },
+        { label: "No-show", value: "no_show" },
+      ],
+      admin: { description: "Checked off by the owner on desk.pasto.hair after the appointment." },
+    },
+    {
+      name: "paymentMethod",
+      type: "select",
+      options: [
+        { label: "Cash", value: "cash" },
+        { label: "Apple Pay", value: "apple_pay" },
+        { label: "Other", value: "other" },
+      ],
+    },
+    {
+      name: "amountPaid",
+      type: "number",
+      admin: { description: "What was actually collected, tip included. Defaults to the booking total." },
+    },
+    {
+      name: "paidAt",
+      type: "date",
+      admin: { readOnly: true, date: { pickerAppearance: "dayAndTime" } },
     },
     {
       name: "termsAcceptedAt",
