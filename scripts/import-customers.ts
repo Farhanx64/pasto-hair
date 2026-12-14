@@ -10,9 +10,51 @@
 
 import { getPayload } from "payload";
 import config from "../payload.config";
-import { calendarFetch } from "../src/lib/calendar";
 
 const TITLE = "Pasto site import";
+const API = "https://www.googleapis.com/calendar/v3";
+const TOKEN_URL = "https://oauth2.googleapis.com/token";
+
+// The site's calendar module is server-only, so this script signs in on its own
+// with the same service account.
+const b64url = (input: ArrayBuffer | string) =>
+  Buffer.from(typeof input === "string" ? input : new Uint8Array(input)).toString("base64url");
+
+async function accessToken(): Promise<string> {
+  const pem = (process.env.GOOGLE_CALENDAR_PRIVATE_KEY ?? "").replace(/\\n/g, "\n");
+  const der = Buffer.from(pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""), "base64");
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, [
+    "sign",
+  ]);
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = `${b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }))}.${b64url(
+    JSON.stringify({
+      iss: process.env.GOOGLE_CALENDAR_CLIENT_EMAIL,
+      scope: "https://www.googleapis.com/auth/calendar",
+      aud: TOKEN_URL,
+      iat: now,
+      exp: now + 3600,
+    }),
+  )}`;
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  const res = await fetch(TOKEN_URL, {
+    method: "POST",
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: `${unsigned}.${b64url(sig)}`,
+    }),
+  });
+  if (!res.ok) throw new Error(`Google token request failed: ${res.status}`);
+  return ((await res.json()) as { access_token: string }).access_token;
+}
+
+let token = "";
+async function calendarFetch<T>(path: string, init: RequestInit = {}): Promise<T | null> {
+  token ||= await accessToken();
+  const res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error(`Google Calendar request failed: ${res.status}`);
+  return res.status === 204 ? null : ((await res.json()) as T);
+}
 
 type Row = [string, string | null, string | null];
 

@@ -117,7 +117,7 @@ async function getAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-export async function calendarFetch<T>(path: string, init: RequestInit = {}): Promise<T | null> {
+async function calendarFetch<T>(path: string, init: RequestInit = {}): Promise<T | null> {
   const token = await getAccessToken();
   const res = await fetch(`${API}${path}`, {
     ...init,
