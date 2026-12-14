@@ -72,6 +72,17 @@ jobs:
           NODE_ENV: production
           PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
 
+      # No-op unless a "Pasto site import" event is waiting on the booking calendar.
+      - name: Import customers
+        if: steps.check.outputs.ready == 'true'
+        run: npx tsx scripts/import-customers.ts
+        env:
+          NODE_ENV: production
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}
+          GOOGLE_CALENDAR_CLIENT_EMAIL: ${{ secrets.GOOGLE_CALENDAR_CLIENT_EMAIL }}
+          GOOGLE_CALENDAR_PRIVATE_KEY: ${{ secrets.GOOGLE_CALENDAR_PRIVATE_KEY }}
+
       # payload-types.ts is gitignored; the build type-checks against it.
       - name: Generate Payload types
         if: steps.check.outputs.ready == 'true'
