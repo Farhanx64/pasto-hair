@@ -425,7 +425,7 @@ function BookingPageInner() {
   // ── Success screen ──
   if (submitSuccess && confirmedBooking) {
     return (
-      <PageWrapper className="flex flex-col min-h-screen">
+      <PageWrapper className="booking-page flex flex-col min-h-screen">
         <div className="flex-1 flex items-center justify-center px-4 py-20">
           <GlassCard className="max-w-md w-full p-10 text-center flex flex-col items-center gap-6">
             <div
@@ -462,7 +462,7 @@ function BookingPageInner() {
   }
 
   return (
-    <PageWrapper className="flex flex-col min-h-screen">
+    <PageWrapper className="booking-page flex flex-col min-h-screen">
       <div className="flex-1 py-16 pb-28 lg:pb-0 px-4 sm:px-6 lg:px-8">
         <div className="max-w-[1200px] mx-auto">
           {/* Header */}
@@ -482,6 +482,7 @@ function BookingPageInner() {
               {STEPS.map((label, i) => (
                 <React.Fragment key={label}>
                   <div
+                    role="group"
                     aria-label={`Step ${i + 1}: ${label}${i < step ? " (completed)" : i === step ? " (current)" : ""}`}
                     aria-current={i === step ? "step" : undefined}
                     className={`flex items-center justify-center w-8 h-8 rounded-full text-xs font-semibold font-[family-name:var(--font-montserrat)] transition-all duration-200 ${
@@ -1160,7 +1161,8 @@ function ServiceCard({
     <button
       type="button"
       onClick={onSelect}
-      className="text-left w-full rounded-2xl p-5 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent/50"
+      aria-pressed={selected}
+      className="booking-choice text-left w-full rounded-2xl p-5 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent/50"
       style={{
         background: selected ? "color-mix(in srgb, var(--accent) 8%, transparent)" : "rgb(var(--tint-rgb)/0.04)",
         backdropFilter: "blur(12px)",
@@ -1223,7 +1225,8 @@ function AddonCard({
     <button
       type="button"
       onClick={onToggle}
-      className="text-left w-full rounded-2xl p-5 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent/50"
+      aria-pressed={selected}
+      className="booking-choice text-left w-full rounded-2xl p-5 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent/50"
       style={{
         background: selected ? "color-mix(in srgb, var(--accent) 8%, transparent)" : "rgb(var(--tint-rgb)/0.04)",
         backdropFilter: "blur(12px)",

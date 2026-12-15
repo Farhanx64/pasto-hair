@@ -44,7 +44,7 @@ export function Button({
 
   return (
     <button
-      className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={`pasto-button pasto-button-${variant} ${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       style={gradientStyle}
       {...props}
     >

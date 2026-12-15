@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { LockKeyhole, ArrowRight } from "lucide-react";
+import { Brand, Barcode } from "@/components/ui/Brand";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export function DeskLogin() {
   const router = useRouter();
@@ -18,7 +21,10 @@ export function DeskLogin() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+        body: JSON.stringify({
+          email: form.get("email"),
+          password: form.get("password"),
+        }),
       });
       if (!res.ok) throw new Error();
       router.refresh();
@@ -29,39 +35,76 @@ export function DeskLogin() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6">
-      <h1 className="font-heading text-3xl font-semibold uppercase tracking-widest text-accent">Pasto Desk</h1>
-      <p className="mt-1 text-sm text-muted">Sign in with your admin account.</p>
-      <form onSubmit={onSubmit} className="mt-6 space-y-3">
-        <input
-          name="email"
-          type="email"
-          autoComplete="username"
-          required
-          placeholder="Email"
-          className="h-12 w-full rounded-xl border border-[rgb(var(--tint-rgb)/0.15)] bg-bg-elevated px-4 outline-none focus:border-accent"
-        />
-        <input
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          placeholder="Password"
-          className="h-12 w-full rounded-xl border border-[rgb(var(--tint-rgb)/0.15)] bg-bg-elevated px-4 outline-none focus:border-accent"
-        />
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
+    <div className="desk-login-shell">
+      <header className="desk-header">
+        <div className="desk-identity">
+          <Brand />
+          <span>THE DESK</span>
+        </div>
+        <ThemeToggle />
+      </header>
+      <div className="desk-login-grid">
+        <aside className="desk-login-intro">
+          <span className="section-kicker">BEHIND THE CHAIR</span>
+          <h1>
+            Good cuts. <br />
+            Smooth <br />
+            <span>running.</span>
+          </h1>
+          <p>
+            Your schedule, your payments, your shop.
+            <br />
+            Everything in its place.
           </p>
-        )}
-        <button
-          type="submit"
-          disabled={busy}
-          className="h-12 w-full rounded-xl bg-accent font-semibold text-background disabled:opacity-60"
-        >
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+          <Barcode />
+        </aside>
+        <section className="desk-login-card" aria-labelledby="desk-login-title">
+          <span className="desk-lock">
+            <LockKeyhole size={24} aria-hidden="true" />
+          </span>
+          <h2 id="desk-login-title">Back to business.</h2>
+          <p>Sign in with your admin account.</p>
+          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+            <label htmlFor="desk-email" className="desk-field-label">
+              Email address
+            </label>
+            <input
+              id="desk-email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+              placeholder="Email"
+              className="h-12 w-full rounded-xl border border-[rgb(var(--tint-rgb)/0.15)] bg-bg-elevated px-4 outline-none focus:border-accent"
+            />
+            <label htmlFor="desk-password" className="desk-field-label">
+              Password
+            </label>
+            <input
+              id="desk-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              placeholder="Password"
+              className="h-12 w-full rounded-xl border border-[rgb(var(--tint-rgb)/0.15)] bg-bg-elevated px-4 outline-none focus:border-accent"
+            />
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <button type="submit" disabled={busy} className="desk-login-submit">
+              {busy ? "Signing in…" : "Sign in"}
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </form>
+          <p className="desk-private-note">
+            <LockKeyhole size={13} aria-hidden="true" />
+            Private access for the shop team.
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

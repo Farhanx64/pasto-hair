@@ -6,10 +6,14 @@ interface GlassCardProps {
   hover?: boolean;
 }
 
-export function GlassCard({ className = "", children, hover = true }: GlassCardProps) {
+export function GlassCard({
+  className = "",
+  children,
+  hover = true,
+}: GlassCardProps) {
   return (
     <div
-      className={`rounded-2xl border transition-all duration-200 ${
+      className={`pasto-panel rounded-2xl border transition-all duration-200 ${
         hover
           ? "hover:border-accent/20 hover:shadow-[inset_0_1px_0_rgb(var(--tint-rgb)/0.06),0_0_20px_color-mix(in_srgb,var(--accent)_8%,transparent)]"
           : ""

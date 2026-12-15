@@ -5,10 +5,14 @@ import { getPayload } from "payload";
 
 import { Footer } from "@/components/layout/Footer";
 import { PageWrapper } from "@/components/layout/PageWrapper";
-import { Ambient } from "@/components/ui/Ambient";
-import { Button } from "@/components/ui/Button";
+import { PageHeading } from "@/components/ui/PageHeading";
+import { ActionLink } from "@/components/ui/ActionLink";
+import { Barcode } from "@/components/ui/Brand";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { findBookingsForEmail, getCurrentCustomer } from "@/src/lib/account/server";
+import {
+  findBookingsForEmail,
+  getCurrentCustomer,
+} from "@/src/lib/account/server";
 import { nyLocalToISO } from "@/src/lib/calendar/index";
 import type { Booking, Customer } from "@/payload-types";
 
@@ -65,28 +69,19 @@ export default async function AccountPage() {
 
   return (
     <PageWrapper className="flex flex-col min-h-screen">
-      <div className="flex-1 py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1200px] mx-auto">
-          <div className="relative overflow-hidden mb-14">
-            <Ambient className="-top-40 -left-28" color="violet" size={560} />
-            <div className="relative max-w-xl">
-              <span className="eyebrow mb-5">Your account</span>
-              <h1
-                className="font-[family-name:var(--font-oswald)] font-bold uppercase tracking-widest text-foreground mt-4 mb-5"
-                style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)", lineHeight: 1.05 }}
-              >
-                {customer ? "Account" : "Sign in"}
-              </h1>
-              <p className="font-[family-name:var(--font-montserrat)] text-muted leading-relaxed">
-                {customer
-                  ? "Your appointments and details, in one place."
-                  : "See your upcoming appointments, cancel or rebook in a tap. You don't need an account to book."}
-              </p>
-            </div>
-          </div>
-
-          {customer ? <SignedIn customer={customer} /> : <SignedOut />}
-        </div>
+      <div className="site-container inner-page account-content">
+        <PageHeading
+          number="03"
+          eyebrow="Your account"
+          title={customer ? "Your lineup." : "Welcome back."}
+        >
+          <p>
+            {customer
+              ? "Your appointments, your details, your next fresh start."
+              : "Sign in for your appointments and details. Booking a cut? You can do that without an account."}
+          </p>
+        </PageHeading>
+        {customer ? <SignedIn customer={customer} /> : <SignedOut />}
       </div>
 
       <Footer />
@@ -96,8 +91,30 @@ export default async function AccountPage() {
 
 function SignedOut() {
   return (
-    <div className="max-w-[440px]">
+    <div className="account-layout">
+      <aside className="account-welcome">
+        <span className="section-kicker">YOUR CHAIR. YOUR SCHEDULE.</span>
+        <h2>
+          Keep your
+          <br />
+          next cut close.
+        </h2>
+        <p>
+          Upcoming appointments. Easy rebooking. Your details ready when you
+          are.
+        </p>
+        <ActionLink href="/booking" secondary>
+          Just here to book?
+        </ActionLink>
+        <div className="mt-8">
+          <Barcode />
+        </div>
+      </aside>
       <GlassCard className="p-6 sm:p-8" hover={false}>
+        <h2 className="account-form-title">Sign in</h2>
+        <p className="account-form-intro">
+          One link to your inbox. No password to remember.
+        </p>
         <SignInForm />
       </GlassCard>
     </div>
@@ -118,11 +135,17 @@ async function loadBookings(email: string, now: number) {
     payload.find({ collection: "services", limit: 200, depth: 0 }),
     payload.find({ collection: "addons", limit: 200, depth: 0 }),
   ]);
-  const serviceNames = new Map(servicesResult.docs.map((s) => [String(s.id), s.name]));
-  const addonNames = new Map(addonsResult.docs.map((a) => [String(a.id), a.name]));
+  const serviceNames = new Map(
+    servicesResult.docs.map((s) => [String(s.id), s.name]),
+  );
+  const addonNames = new Map(
+    addonsResult.docs.map((a) => [String(a.id), a.name]),
+  );
 
-  const startMs = (b: Booking) => new Date(nyLocalToISO(b.localDate, b.localStartTime)).getTime();
-  const isLive = (b: Booking) => b.status === "confirmed" || b.status === "pending";
+  const startMs = (b: Booking) =>
+    new Date(nyLocalToISO(b.localDate, b.localStartTime)).getTime();
+  const isLive = (b: Booking) =>
+    b.status === "confirmed" || b.status === "pending";
 
   const upcoming = bookings
     .filter((b) => isLive(b) && startMs(b) >= now)
@@ -141,7 +164,10 @@ async function loadBookings(email: string, now: number) {
 }
 
 async function SignedIn({ customer }: { customer: Customer }) {
-  const { upcoming, past, latest, describe } = await loadBookings(customer.email, now());
+  const { upcoming, past, latest, describe } = await loadBookings(
+    customer.email,
+    now(),
+  );
 
   return (
     <div className="lg:grid lg:grid-cols-[1fr_340px] lg:gap-10">
@@ -155,9 +181,7 @@ async function SignedIn({ customer }: { customer: Customer }) {
               <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted mb-5">
                 Nothing on the books yet.
               </p>
-              <Link href="/booking" className="inline-block rounded-full">
-                <Button variant="primary" size="sm">Book Now</Button>
-              </Link>
+              <ActionLink href="/booking">Book a cut</ActionLink>
             </GlassCard>
           ) : (
             <div className="flex flex-col gap-3">
@@ -166,7 +190,11 @@ async function SignedIn({ customer }: { customer: Customer }) {
                   key={b.id}
                   booking={b}
                   description={describe(b)}
-                  cancelHref={b.cancelToken ? `/cancel/${encodeURIComponent(b.cancelToken)}` : undefined}
+                  cancelHref={
+                    b.cancelToken
+                      ? `/cancel/${encodeURIComponent(b.cancelToken)}`
+                      : undefined
+                  }
                   rebookHref={rebookHref(b, customer)}
                 />
               ))}
@@ -233,7 +261,10 @@ function BookingRow({
 }) {
   const cancelled = booking.status === "cancelled";
   return (
-    <GlassCard className="px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6" hover={false}>
+    <GlassCard
+      className="px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6"
+      hover={false}
+    >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3 flex-wrap">
           <h3
@@ -250,7 +281,8 @@ function BookingRow({
           )}
         </div>
         <p className="font-[family-name:var(--font-montserrat)] text-sm font-semibold text-foreground mt-0.5">
-          {formatTime(booking.localStartTime)} – {formatTime(booking.localEndTime)} ET
+          {formatTime(booking.localStartTime)} –{" "}
+          {formatTime(booking.localEndTime)} ET
         </p>
         <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted mt-0.5">
           {description} · ${booking.totalPrice}

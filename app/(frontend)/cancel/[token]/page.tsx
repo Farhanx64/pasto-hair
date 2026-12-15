@@ -1,3 +1,6 @@
+import { Footer } from "@/components/layout/Footer";
+import { Barcode } from "@/components/ui/Brand";
+import Link from "next/link";
 import config from "@payload-config";
 import { getPayload } from "payload";
 
@@ -20,6 +23,9 @@ type Args = {
   params: Promise<{ token: string }>;
 };
 
+// Request-time clock, matching the account page's server-rendered date checks.
+const now = () => Date.now();
+
 function formatDateLong(dateStr: string): string {
   const [y, m, d] = dateStr.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-US", {
@@ -38,28 +44,37 @@ function formatTime(time: string): string {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-dvh flex items-center justify-center px-5 py-24">
-      <div className="w-full max-w-[440px]">{children}</div>
-    </main>
+    <>
+      <div className="utility-page">
+        <div className="utility-card">
+          <div className="section-meta">
+            <span>APPOINTMENT / UPDATE</span>
+            <Barcode />
+          </div>
+          {children}
+        </div>
+      </div>
+      <Footer hideMobileCTA />
+    </>
   );
 }
 
 function Message({ title, body }: { title: string; body: string }) {
   return (
     <Shell>
-      <div className="rounded-2xl border border-[rgb(var(--tint-rgb)/0.08)] bg-[rgb(var(--tint-rgb)/0.04)] p-8 text-center backdrop-blur-[12px]">
+      <div className="text-left">
         <h1 className="font-[family-name:var(--font-oswald)] text-2xl uppercase tracking-[0.05em] text-foreground">
           {title}
         </h1>
         <p className="mt-3 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted">
           {body}
         </p>
-        <a
+        <Link
           href="/"
           className="mt-7 inline-block font-[family-name:var(--font-montserrat)] text-xs font-semibold uppercase tracking-[0.1em] text-accent"
         >
           Back to site
-        </a>
+        </Link>
       </div>
     </Shell>
   );
@@ -96,7 +111,9 @@ export default async function CancelPage({ params }: Args) {
     );
   }
 
-  const bookingSettings = await payload.findGlobal({ slug: "booking-settings" });
+  const bookingSettings = await payload.findGlobal({
+    slug: "booking-settings",
+  });
   const cutoffMinutes = bookingSettings.cancelCutoffMinutes ?? 90;
 
   // Mirror of the server-side cutoff in /api/cancel. Presentation only — the
@@ -106,7 +123,7 @@ export default async function CancelPage({ params }: Args) {
   const startMs = new Date(
     nyLocalToISO(booking.localDate, booking.localStartTime),
   ).getTime();
-  const tooLate = Date.now() >= startMs - cutoffMinutes * 60 * 1000;
+  const tooLate = now() >= startMs - cutoffMinutes * 60 * 1000;
 
   const addons = (booking.addons ?? [])
     .map((a: { addon?: string | null }) => a.addon)
@@ -114,7 +131,7 @@ export default async function CancelPage({ params }: Args) {
 
   return (
     <Shell>
-      <div className="rounded-2xl border border-[rgb(var(--tint-rgb)/0.08)] bg-[rgb(var(--tint-rgb)/0.04)] p-8 backdrop-blur-[12px]">
+      <div className="cancel-details">
         <p className="font-[family-name:var(--font-oswald)] text-[11px] font-semibold uppercase tracking-[0.18em] text-destructive">
           Cancel appointment
         </p>
@@ -123,7 +140,8 @@ export default async function CancelPage({ params }: Args) {
           {formatDateLong(booking.localDate)}
         </h1>
         <p className="mt-1.5 font-[family-name:var(--font-montserrat)] text-base font-semibold text-foreground">
-          {formatTime(booking.localStartTime)} – {formatTime(booking.localEndTime)} ET
+          {formatTime(booking.localStartTime)} –{" "}
+          {formatTime(booking.localEndTime)} ET
         </p>
 
         <div className="mt-6 rounded-xl border border-[rgb(var(--tint-rgb)/0.08)] bg-bg-elevated p-5">
@@ -139,7 +157,9 @@ export default async function CancelPage({ params }: Args) {
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted">Booked for</dt>
-              <dd className="text-right font-medium text-foreground">{booking.customerName}</dd>
+              <dd className="text-right font-medium text-foreground">
+                {booking.customerName}
+              </dd>
             </div>
           </dl>
         </div>
@@ -149,8 +169,8 @@ export default async function CancelPage({ params }: Args) {
             role="alert"
             className="mt-6 rounded-xl border border-[rgb(var(--destructive-rgb)/0.3)] bg-[rgb(var(--destructive-rgb)/0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
           >
-            It&rsquo;s too close to your appointment to cancel online. Please give us a call
-            and we&rsquo;ll take care of it.
+            It&rsquo;s too close to your appointment to cancel online. Please
+            give us a call and we&rsquo;ll take care of it.
           </p>
         ) : (
           <CancelConfirm token={token} />
