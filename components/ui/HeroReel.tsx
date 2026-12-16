@@ -1,9 +1,8 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { useInView } from "motion/react";
 import Image from "next/image";
-import { Pause, Play } from "lucide-react";
 import { HeroVideo } from "./HeroVideo";
 
 const query = "(prefers-reduced-motion: reduce)";
@@ -22,8 +21,7 @@ export function HeroReel() {
     () => window.matchMedia(query).matches,
     () => true,
   );
-  const [paused, setPaused] = useState(false);
-  const moving = inView && !reduceMotion && !paused;
+  const moving = inView && !reduceMotion;
   return (
     <div ref={container} className="shop-reel">
       <Image
@@ -37,21 +35,6 @@ export function HeroReel() {
         <HeroVideo className="absolute inset-0 h-full w-full object-cover" />
       )}
       <span className="reel-label">FROM THE CHAIR / PASTO.HAIR</span>
-      {!reduceMotion && (
-        <button
-          type="button"
-          className="reel-control"
-          onClick={() => setPaused(!paused)}
-          aria-label={moving ? "Pause shop video" : "Play shop video"}
-        >
-          {moving ? (
-            <Pause size={18} aria-hidden="true" />
-          ) : (
-            <Play size={18} aria-hidden="true" />
-          )}
-          {moving ? "Pause" : "Play"}
-        </button>
-      )}
     </div>
   );
 }

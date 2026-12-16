@@ -793,22 +793,6 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
   background: #190c29;
   padding: 10px;
 }
-.reel-control {
-  position: absolute;
-  bottom: 16px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 12px;
-  min-height: 44px;
-  border: 1px solid #bb86fc;
-  border-radius: 4px;
-  color: #f8f2ff;
-  background: #190c29;
-  font-size: 0.6875rem;
-  cursor: pointer;
-}
 .shop-copy > p {
   margin-top: 24px;
   color: var(--muted);
@@ -1995,3 +1979,11 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
 }
 
 .public-site .booking-page a[href="/terms"] { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Cover art is square and carries its own stickers, so show all of it. */
+.cover-frame.cover-art {
+  aspect-ratio: 1 / 1;
+}
+.cover-art .cover-photo {
+  object-position: center;
+}

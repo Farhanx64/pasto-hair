@@ -130,30 +130,15 @@ export default async function HomePage() {
               </span>
             </div>
           </div>
-          <figure className="cover-frame">
+          <figure className="cover-frame cover-art">
             <Image
-              src="/hero-poster.jpg"
-              alt="A fresh cut at Pasto Hair"
+              src="/brand/cover.jpg"
+              alt="PASTO.HAIR cover art: a barber trims a client's beard in a chair on the street"
               fill
               sizes="(min-width: 800px) 60vw, 100vw"
               preload
               className="cover-photo"
             />
-            <div className="cover-corner" aria-hidden="true">
-              P/H
-              <br />
-              ORIGINAL
-            </div>
-            <span className="cover-sticker" aria-hidden="true">
-              LOOK GOOD.
-              <br />
-              FEEL GOOD.
-              <Star size={22} fill="currentColor" />
-            </span>
-            <figcaption>
-              <span>THE PASTO STANDARD</span>
-              <ArrowUpRight size={24} aria-hidden="true" />
-            </figcaption>
           </figure>
         </div>
       </section>
