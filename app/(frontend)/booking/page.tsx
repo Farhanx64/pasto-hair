@@ -127,8 +127,11 @@ function BookingPageInner() {
   const [receiptExpanded, setReceiptExpanded] = React.useState(false);
 
   // Step state — a full rebook link (service + contact info all present)
-  // skips straight to Date & Time; everything before it is already filled in.
-  const [step, setStep] = React.useState<Step>(isRebook ? 2 : 0);
+  // skips straight to Date & Time; a service link (BOOK on a service) opens
+  // on Add-ons. Back still returns to the service list.
+  const [step, setStep] = React.useState<Step>(
+    isRebook ? 2 : preselectedServiceId ? 1 : 0,
+  );
 
   // Selections
   const [selectedServiceId, setSelectedServiceId] = React.useState<string>(
@@ -200,8 +203,18 @@ function BookingPageInner() {
         const sData = await sRes.json();
         const aData = await aRes.json();
         const loadedAddons: AddonData[] = aData.docs ?? [];
-        setServices(sData.docs ?? []);
+        const loadedServices: ServiceData[] = sData.docs ?? [];
+        setServices(loadedServices);
         setAddons(loadedAddons);
+
+        // A link to a retired or unknown service falls back to the service list.
+        if (
+          preselectedServiceId &&
+          !loadedServices.some((svc) => svc.id === preselectedServiceId)
+        ) {
+          setSelectedServiceId("");
+          setStep(0);
+        }
 
         // Cross-check rebook addon ids against what's actually still active —
         // an id from an old confirmation email may since have been retired.
@@ -237,7 +250,7 @@ function BookingPageInner() {
       }
     }
     loadSettings();
-  }, [rebookAddonIds]);
+  }, [rebookAddonIds, preselectedServiceId]);
 
   // ── Fetch availability when date/service/addons change ──
   React.useEffect(() => {
