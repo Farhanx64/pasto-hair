@@ -5,4 +5,5 @@ interface CloudflareEnv {
   D1: import("@payloadcms/db-d1-sqlite").SQLiteAdapterArgs["binding"];
   R2: Parameters<typeof import("@payloadcms/storage-r2").r2Storage>[0]["bucket"];
   ASSETS: { fetch: typeof fetch };
+  RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }

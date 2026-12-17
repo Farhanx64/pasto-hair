@@ -63,3 +63,12 @@ describe("getClientIp", () => {
     expect(getClientIp(req)).toBe("unknown");
   });
 });
+
+describe("getClientIp on Cloudflare", () => {
+  it("prefers cf-connecting-ip over a client-sent x-forwarded-for", () => {
+    const req = new Request("https://x.test", {
+      headers: { "cf-connecting-ip": "203.0.113.9", "x-forwarded-for": "1.2.3.4" },
+    });
+    expect(getClientIp(req)).toBe("203.0.113.9");
+  });
+});

@@ -1,4 +1,5 @@
 import { checkRateLimit, getClientIp } from "@/src/lib/booking/rate-limit";
+import { sharedLimitAllows, tooMany } from "@/src/lib/security/shared-limit";
 import { isValidEmail } from "@/src/lib/booking/validation";
 import { loginTokenStore } from "@/src/lib/account/server";
 import { issueLoginToken, normalizeEmail } from "@/src/lib/account/tokens";
@@ -40,6 +41,10 @@ export async function POST(request: Request) {
       { success: false, message: "Too many sign-in requests. Please try again in a few minutes." },
       { status: 429, headers: { "Retry-After": String(ipLimit.retryAfterSeconds) } },
     );
+  }
+
+  if (!(await sharedLimitAllows(`signin:${ip}`))) {
+    return tooMany("Too many sign-in requests. Please try again in a minute.");
   }
 
   let body: { email?: unknown };
