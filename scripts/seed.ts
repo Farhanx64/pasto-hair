@@ -26,7 +26,7 @@ const SERVICES = [
   {
     id: "haircut",
     name: "Haircut",
-    price: 30,
+    price: 40,
     durationMinutes: 45,
     description: "Cut and style, blended to finish",
     sortOrder: 1,

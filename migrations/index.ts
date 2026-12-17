@@ -11,6 +11,7 @@ import * as migration_20261024_084831_weekend_surcharge_and_optouts from './2026
 import * as migration_20261213_025256_cloudflare_storage from './20261213_025256_cloudflare_storage';
 import * as migration_20261214_233406_desk_payments from './20261214_233406_desk_payments';
 import * as migration_20261217_003426_addon_services from './20261217_003426_addon_services';
+import * as migration_20261217_010800_haircut_price from './20261217_010800_haircut_price';
 
 export const migrations = [
   {
@@ -77,5 +78,10 @@ export const migrations = [
     up: migration_20261217_003426_addon_services.up,
     down: migration_20261217_003426_addon_services.down,
     name: '20261217_003426_addon_services'
+  },
+  {
+    up: migration_20261217_010800_haircut_price.up,
+    down: migration_20261217_010800_haircut_price.down,
+    name: '20261217_010800_haircut_price'
   },
 ];
