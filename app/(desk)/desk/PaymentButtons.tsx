@@ -10,7 +10,11 @@ const METHODS: { value: PaymentMethod; label: string }[] = [
   { value: "other", label: "Other" },
 ];
 
-const LABEL: Record<PaymentMethod, string> = { cash: "Cash", apple_pay: "Apple Pay", other: "Other" };
+const LABEL: Record<PaymentMethod, string> = {
+  cash: "Cash",
+  apple_pay: "Apple Pay",
+  other: "Other",
+};
 
 export function PaymentButtons({
   id,
@@ -55,8 +59,10 @@ export function PaymentButtons({
 
   if (status === "paid" || status === "no_show") {
     return (
-      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[rgb(var(--tint-rgb)/0.05)] px-3 py-2">
-        <span className={`text-sm font-semibold ${status === "paid" ? "text-accent" : "text-destructive"}`}>
+      <div className="desk-payment-result">
+        <span
+          className={`text-sm font-semibold ${status === "paid" ? "text-accent" : "text-destructive"}`}
+        >
           {status === "paid"
             ? `Paid ${(amountPaid ?? total).toLocaleString("en-US", { style: "currency", currency: "USD" })} · ${LABEL[method ?? "other"]}`
             : "No-show"}
@@ -74,9 +80,9 @@ export function PaymentButtons({
   }
 
   return (
-    <div className="mt-3">
+    <div className="desk-payment">
       <label className="flex items-center gap-2 text-sm text-muted">
-        Got $
+        Collected $
         <input
           inputMode="decimal"
           value={amount}
@@ -86,14 +92,14 @@ export function PaymentButtons({
         />
         <span className="text-xs">tip included</span>
       </label>
-      <div className="mt-2 grid grid-cols-4 gap-2">
+      <div className="desk-payment-actions">
         {METHODS.map((m) => (
           <button
             key={m.value}
             type="button"
             disabled={busy}
             onClick={() => save("paid", m.value)}
-            className="h-11 rounded-xl bg-accent px-1 text-sm font-semibold text-background disabled:opacity-60"
+            className="desk-payment-button"
           >
             {m.label}
           </button>
@@ -102,7 +108,7 @@ export function PaymentButtons({
           type="button"
           disabled={busy}
           onClick={() => save("no_show")}
-          className="h-11 rounded-xl border border-[rgb(var(--destructive-rgb)/0.5)] px-1 text-sm font-semibold text-destructive disabled:opacity-60"
+          className="desk-no-show"
         >
           No-show
         </button>
