@@ -87,6 +87,14 @@ const ADDONS = [
     durationMinutes: 30,
     description: "",
   },
+  {
+    id: "addon-haircut",
+    name: "Haircut",
+    price: 30,
+    durationMinutes: 45,
+    description: "",
+    services: ["perm"],
+  },
 ];
 
 const AVAILABILITY_RULES = [

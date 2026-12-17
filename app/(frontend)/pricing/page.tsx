@@ -16,6 +16,7 @@ import {
   normalizeWeekendSurcharge,
 } from "@/src/lib/booking/pricing";
 import type { Service, Addon, BookingSetting } from "@/payload-types";
+import { addonServiceIds } from "@/src/lib/booking/addons";
 
 export const dynamic = "force-dynamic";
 
@@ -180,6 +181,16 @@ export default async function PricingPage() {
                       >
                         <span className="font-[family-name:var(--font-montserrat)] text-sm text-foreground min-w-0 truncate">
                           {addon.name}
+                          {addonServiceIds(addon).length > 0 && (
+                            <span className="text-xs text-muted">
+                              {" "}
+                              with{" "}
+                              {services
+                                .filter((svc) => addonServiceIds(addon).includes(svc.id))
+                                .map((svc) => svc.name)
+                                .join(", ")}
+                            </span>
+                          )}
                         </span>
                         <span className="flex items-center gap-3 flex-shrink-0">
                           <span className="font-[family-name:var(--font-montserrat)] text-xs text-muted tabular-nums">
