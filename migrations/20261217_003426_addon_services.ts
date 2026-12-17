@@ -16,7 +16,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`addons_rels_path_idx\` ON \`addons_rels\` (\`path\`);`)
   await db.run(sql`CREATE INDEX \`addons_rels_services_id_idx\` ON \`addons_rels\` (\`services_id\`);`)
   await db.run(sql`INSERT INTO \`addons\` (\`id\`, \`name\`, \`price\`, \`duration_minutes\`, \`active\`, \`description\`)
-    SELECT 'addon-haircut', 'Haircut', \`price\`, \`duration_minutes\`, 1, ''
+    SELECT 'addon-haircut', 'Haircut', 40, \`duration_minutes\`, 1, ''
     FROM \`services\`
     WHERE \`id\` = 'haircut'
       AND EXISTS (SELECT 1 FROM \`services\` WHERE \`id\` = 'perm')
