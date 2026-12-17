@@ -18,6 +18,7 @@
 import "server-only";
 
 import type { BusyBlock } from "../booking/types";
+import { addDays } from "../booking/slots";
 
 const TIMEZONE = "America/New_York";
 const API = "https://www.googleapis.com/calendar/v3";
@@ -139,17 +140,13 @@ const cal = (calendarId: string) => `/calendars/${encodeURIComponent(calendarId)
 /**
  * Convert a NY local date + time string to a UTC ISO 8601 string.
  *
- * Strategy: treat the local date+time as UTC temporarily to probe, then
- * compare what NY thinks that UTC moment is vs what we want, and shift
- * by the difference. This correctly handles EST (-5) and EDT (-4) offsets.
+ * Reads NY's UTC offset at the target moment (EST -5 or EDT -4) and applies
+ * it. The earlier version compared clock times only, so for local times
+ * before about 5 AM it landed a whole day early; a day's "00:00" became the
+ * previous midnight, and the calendar lookup pulled in yesterday's events.
  */
-export function nyLocalToISO(localDate: string, localTime: string): string {
-  // Probe: interpret the local date+time as if it were UTC
-  const probeISO = `${localDate}T${localTime}:00.000Z`;
-  const probe = new Date(probeISO);
-
-  // Get what NY thinks this UTC moment is
-  const nyRepr = new Intl.DateTimeFormat("en-CA", {
+function nyOffsetMs(at: number): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: TIMEZONE,
     year: "numeric",
     month: "2-digit",
@@ -158,21 +155,17 @@ export function nyLocalToISO(localDate: string, localTime: string): string {
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
-  }).format(probe);
+  }).formatToParts(new Date(at));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const wallAsUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second"));
+  return wallAsUtc - Math.floor(at / 1000) * 1000;
+}
 
-  // en-CA format: "YYYY-MM-DD, HH:mm:ss"
-  const [, timePart] = nyRepr.split(", ");
-  const [hStr, mStr] = timePart.split(":");
-  const probeH = Number(hStr);
-  const probeM = Number(mStr);
-
-  const [targetH, targetM] = localTime.split(":").map(Number);
-
-  // diffMinutes: how many minutes to add to probe to reach the target local time in NY
-  const diffMinutes = (targetH * 60 + targetM) - (probeH * 60 + probeM);
-
-  const result = new Date(probe.getTime() + diffMinutes * 60 * 1000);
-  return result.toISOString();
+export function nyLocalToISO(localDate: string, localTime: string): string {
+  const wall = Date.parse(`${localDate}T${localTime}:00.000Z`);
+  let result = wall - nyOffsetMs(wall);
+  result = wall - nyOffsetMs(result);
+  return new Date(result).toISOString();
 }
 
 /**
@@ -194,12 +187,15 @@ export function buildEventTimes(
  */
 function isoToNYTime(isoStr: string): string {
   const date = new Date(isoStr);
-  return date.toLocaleTimeString("en-US", {
-    timeZone: TIMEZONE,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+  // Some ICU builds print midnight as "24:00" with hour12:false.
+  return date
+    .toLocaleTimeString("en-US", {
+      timeZone: TIMEZONE,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    })
+    .replace(/^24:/, "00:");
 }
 
 /**
@@ -234,10 +230,20 @@ export async function getBusyBlocks(
 
     const busyIntervals = response?.calendars?.[calendarId]?.busy ?? [];
 
-    const blocks: BusyBlock[] = busyIntervals.map((interval) => ({
-      start: isoToNYTime(interval.start ?? ""),
-      end: isoToNYTime(interval.end ?? ""),
-    }));
+    // An event running past midnight either way is cut to this day, so a
+    // late event can't come back as a block that starts after it ends.
+    const dayStart = Date.parse(timeMin);
+    const dayEnd = Date.parse(nyLocalToISO(addDays(dateStr, 1), "00:00"));
+    const blocks: BusyBlock[] = busyIntervals
+      .filter((interval) => interval.start && interval.end)
+      .map((interval) => {
+        const start = Date.parse(interval.start as string);
+        const end = Date.parse(interval.end as string);
+        return {
+          start: start <= dayStart ? "00:00" : isoToNYTime(interval.start as string),
+          end: end >= dayEnd ? "24:00" : isoToNYTime(interval.end as string),
+        };
+      });
 
     return blocks;
   } catch (err) {

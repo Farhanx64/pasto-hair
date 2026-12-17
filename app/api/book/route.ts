@@ -19,6 +19,8 @@ import { hasAcceptedTerms, isValidEmail } from "@/src/lib/booking/validation";
 import { checkPromoCode, normalizePromoCode } from "@/src/lib/booking/promo";
 import { claimPromoUse, releasePromoUse } from "@/src/lib/booking/promo-usage";
 import { addonAllowedFor } from "@/src/lib/booking/addons";
+import { recentBookingBlocks } from "@/src/lib/booking/request";
+import { sharedLimitAllows, tooMany } from "@/src/lib/security/shared-limit";
 import { after } from "next/server";
 
 // Public booking submission endpoint.
@@ -48,6 +50,16 @@ const IP_LIMIT_WINDOW_MS = 10 * 60_000; // 10 min
 const EMAIL_LIMIT_MAX = 5;
 const EMAIL_LIMIT_WINDOW_MS = 60 * 60_000; // 1 hr
 
+// Oversized fields used to reach the calendar and database and fail there with
+// a 500. Anything past these is refused up front.
+const MAX_BODY_BYTES = 16_000;
+const MAX_LEN = { name: 100, email: 254, phone: 40, notes: 1000, submissionId: 100, promoCode: 40 };
+const MAX_ADDONS = 20;
+
+function tooLong(field: string): Response {
+  return Response.json({ success: false, message: `${field} is too long` }, { status: 400 });
+}
+
 export async function POST(request: Request) {
   const ip = getClientIp(request);
   const ipLimit = checkRateLimit(`ip:${ip}`, IP_LIMIT_MAX, IP_LIMIT_WINDOW_MS);
@@ -58,11 +70,20 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!(await sharedLimitAllows(`book:${ip}`))) {
+    return tooMany("Too many booking attempts. Please try again in a few minutes.");
+  }
+
   let body: BookingRequest;
 
   // 1. Parse request body
   try {
-    body = (await request.json()) as BookingRequest;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      return Response.json({ success: false, message: "Request is too large" }, { status: 413 });
+    }
+    body = JSON.parse(raw) as BookingRequest;
+    if (!body || typeof body !== "object") throw new Error("not an object");
   } catch {
     return Response.json(
       { success: false, message: "Invalid JSON body" },
@@ -94,6 +115,22 @@ export async function POST(request: Request) {
   if (!submissionId || typeof submissionId !== "string" || !submissionId.trim()) {
     return Response.json({ success: false, message: "submissionId is required" }, { status: 400 });
   }
+  if (name.length > MAX_LEN.name) return tooLong("name");
+  if (email.length > MAX_LEN.email) return tooLong("email");
+  if (phone.length > MAX_LEN.phone) return tooLong("phone");
+  if (submissionId.length > MAX_LEN.submissionId) return tooLong("submissionId");
+  if (notes !== undefined && notes !== null && (typeof notes !== "string" || notes.length > MAX_LEN.notes)) {
+    return Response.json(
+      { success: false, message: `notes must be text up to ${MAX_LEN.notes} characters` },
+      { status: 400 },
+    );
+  }
+  if (promoCode !== undefined && promoCode !== null && (typeof promoCode !== "string" || promoCode.length > MAX_LEN.promoCode)) {
+    return Response.json({ success: false, message: "promoCode is invalid" }, { status: 400 });
+  }
+  if (addonIds !== undefined && (!Array.isArray(addonIds) || addonIds.length > MAX_ADDONS)) {
+    return Response.json({ success: false, message: "addonIds is invalid" }, { status: 400 });
+  }
   if (!hasAcceptedTerms(acceptedTerms)) {
     return Response.json(
       { success: false, message: "Please agree to the Terms of Service to book your appointment." },
@@ -109,7 +146,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const normalizedAddonIds: string[] = Array.isArray(addonIds) ? addonIds.filter((id): id is string => typeof id === "string") : [];
+  const normalizedAddonIds: string[] = Array.isArray(addonIds)
+    ? Array.from(new Set(addonIds.filter((id): id is string => typeof id === "string")))
+    : [];
 
   try {
     const payload = await getPayload({ config });
@@ -228,13 +267,16 @@ export async function POST(request: Request) {
       // failBehavior === "open": proceed with empty busy blocks
     }
 
+    const now = new Date();
+    busyBlocks = busyBlocks.concat(await recentBookingBlocks(payload, localDate, now));
+
     const validSlots = generateSlots({
       dateStr: localDate,
       totalDurationMinutes,
       weeklyAvailability,
       blockedDates,
       busyBlocks,
-      now: new Date(),
+      now,
       minLeadTimeMinutes: bookingSettings.minLeadTimeMinutes ?? 0,
       maxBookingWindowDays: bookingSettings.maxBookingWindowDays ?? undefined,
     });
