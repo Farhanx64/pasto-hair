@@ -90,7 +90,7 @@ const ADDONS = [
   {
     id: "addon-haircut",
     name: "Haircut",
-    price: 30,
+    price: 40,
     durationMinutes: 45,
     description: "",
     services: ["perm"],
