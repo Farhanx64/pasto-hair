@@ -782,63 +782,6 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
   font-size: 0.75rem;
   line-height: 1.8;
 }
-.shop-section {
-  background: var(--ui-surface);
-  border-block: 1px solid var(--ui-line);
-}
-.shop-grid {
-  display: grid;
-  gap: 40px;
-}
-.shop-reel {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: 50% 50% 6px 6px;
-  background: var(--ui-soft);
-}
-.reel-label {
-  position: absolute;
-  bottom: 26px;
-  left: 18px;
-  font-size: 0.6rem;
-  font-weight: 600;
-  color: #f8f2ff;
-  background: #190c29;
-  padding: 10px;
-}
-.shop-copy > p {
-  margin-top: 24px;
-  color: var(--muted);
-  line-height: 1.8;
-  max-width: 480px;
-  font-size: 0.9375rem;
-}
-.shop-values {
-  margin-block: 30px 22px;
-}
-.shop-values > div {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  border-top: 1px solid var(--ui-line);
-  padding-block: 20px;
-}
-.shop-values svg {
-  margin-top: 2px;
-  flex-shrink: 0;
-  color: var(--accent);
-}
-.shop-values h3 {
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-.shop-values p {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  margin-top: 7px;
-  line-height: 1.7;
-}
 .gallery-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1336,14 +1279,6 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
     --strip-gap: 40px;
     font-size: 1.6rem;
     padding-block: 23px;
-  }
-  .shop-grid {
-    grid-template-columns: 0.9fr 1.1fr;
-    align-items: center;
-    gap: 80px;
-  }
-  .shop-reel {
-    max-height: 660px;
   }
   .home-gallery {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1994,10 +1929,3 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
 
 .public-site .booking-page a[href="/terms"] { display: inline-flex; align-items: center; min-height: 44px; }
 
-/* Cover art is square and carries its own stickers, so show all of it. */
-.cover-frame.cover-art {
-  aspect-ratio: 1 / 1;
-}
-.cover-art .cover-photo {
-  object-position: center;
-}

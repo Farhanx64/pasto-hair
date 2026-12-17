@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import Image from "next/image";
-import { ArrowUpRight, Scissors, Moon, Sparkles, Star } from "lucide-react";
+import { ArrowUpRight, Scissors, Star } from "lucide-react";
 import { ActionLink } from "@/components/ui/ActionLink";
 import { Brand, Barcode } from "@/components/ui/Brand";
-import { HeroReel } from "@/components/ui/HeroReel";
+import { HeroVideo } from "@/components/ui/HeroVideo";
 import { ServiceMenu } from "@/components/ui/ServiceMenu";
 import { GalleryTile } from "@/components/ui/GalleryTile";
 import { Reveal } from "@/components/ui/Reveal";
@@ -131,15 +130,8 @@ export default async function HomePage() {
               </span>
             </div>
           </div>
-          <figure className="cover-frame cover-art">
-            <Image
-              src="/brand/cover.jpg"
-              alt="PASTO.HAIR cover art: a barber trims a client's beard in a chair on the street"
-              fill
-              sizes="(min-width: 800px) 60vw, 100vw"
-              preload
-              className="cover-photo"
-            />
+          <figure className="cover-frame">
+            <HeroVideo className="cover-photo absolute inset-0 h-full w-full" />
           </figure>
         </div>
       </section>
@@ -185,59 +177,10 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="shop-section site-section">
-        <div className="site-container shop-grid">
-          <HeroReel />
-          <div className="shop-copy">
-            <span className="section-kicker">02 / IN THE CHAIR</span>
-            <h2 className="section-title">
-              It’s more
-              <br />
-              than a <span>cut.</span>
-            </h2>
-            <p>
-              It’s the detail in the blend. The finish on the line-up. That last
-              look in the mirror before you head out.
-            </p>
-            <div className="shop-values">
-              {[
-                {
-                  Icon: Scissors,
-                  title: "Detail is the standard.",
-                  text: "Precise cuts, clean lines, and a finish that feels like you.",
-                },
-                {
-                  Icon: Moon,
-                  title: "Make time for yourself.",
-                  text: "Choose from the available appointments, including evening slots.",
-                },
-                {
-                  Icon: Sparkles,
-                  title: "Leave with presence.",
-                  text: "From a fresh fade to a full reset. Your look, considered.",
-                },
-              ].map(({ Icon, title, text }) => (
-                <div key={title}>
-                  <Icon size={22} aria-hidden="true" />
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Link href="/booking" className="text-link">
-              Your chair is calling{" "}
-              <ArrowUpRight size={20} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
       <section className="site-container site-section">
         <div className="section-head">
           <div>
-            <span className="section-kicker">03 / THE CUTS</span>
+            <span className="section-kicker">02 / THE CUTS</span>
             <h2 className="section-title">
               Proof is in
               <br />
@@ -275,7 +218,7 @@ export default async function HomePage() {
           <div className="site-container">
             <div className="section-head">
               <div>
-                <span className="section-kicker">04 / WORD FROM THE CHAIR</span>
+                <span className="section-kicker">03 / WORD FROM THE CHAIR</span>
                 <h2 className="section-title">
                   Good cuts.
                   <br />
