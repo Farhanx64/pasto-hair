@@ -14,6 +14,7 @@ import {
   normalizeWeekendSurcharge,
 } from "@/src/lib/booking/pricing";
 import type { Service, Addon, BookingSetting } from "@/payload-types";
+import { addonServiceIds } from "@/src/lib/booking/addons";
 
 export const dynamic = "force-dynamic";
 
@@ -109,7 +110,14 @@ export default async function PricingPage() {
                     <li key={addon.id} className="addon-row">
                       <span>
                         {addon.name}
-                        <small>+{addon.durationMinutes} min</small>
+                        <small>
+                          +{addon.durationMinutes} min
+                          {addonServiceIds(addon).length > 0 &&
+                            ` · with ${services
+                              .filter((svc) => addonServiceIds(addon).includes(svc.id))
+                              .map((svc) => svc.name)
+                              .join(", ")}`}
+                        </small>
                       </span>
                       <strong>+${addon.price}</strong>
                     </li>

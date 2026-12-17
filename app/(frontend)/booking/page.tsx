@@ -34,6 +34,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Footer } from "@/components/layout/Footer";
 import { PageWrapper } from "@/components/layout/PageWrapper";
 import { isValidEmail } from "@/src/lib/booking/validation";
+import { addonAllowedFor } from "@/src/lib/booking/addons";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 interface ServiceData {
@@ -50,6 +51,7 @@ interface AddonData {
   price: number;
   durationMinutes: number;
   description?: string | null;
+  services?: (string | { id?: string | null })[] | null;
 }
 
 interface AvailabilityResponse {
@@ -198,7 +200,7 @@ function BookingPageInner() {
       try {
         const [sRes, aRes] = await Promise.all([
           fetch("/api/services?where[active][equals]=true&sort=sortOrder&limit=100"),
-          fetch("/api/addons?where[active][equals]=true&limit=100"),
+          fetch("/api/addons?where[active][equals]=true&limit=100&depth=0"),
         ]);
         const sData = await sRes.json();
         const aData = await aRes.json();
@@ -219,7 +221,12 @@ function BookingPageInner() {
         // Cross-check rebook addon ids against what's actually still active —
         // an id from an old confirmation email may since have been retired.
         if (rebookAddonIds.length > 0) {
-          const validIds = new Set(loadedAddons.map((a) => a.id));
+          const rebookServiceId = preselectedServiceId ?? "";
+          const validIds = new Set(
+            loadedAddons
+              .filter((a) => addonAllowedFor(a, rebookServiceId))
+              .map((a) => a.id),
+          );
           setSelectedAddonIds(
             new Set(rebookAddonIds.filter((id) => validIds.has(id)))
           );
@@ -251,6 +258,20 @@ function BookingPageInner() {
     }
     loadSettings();
   }, [rebookAddonIds, preselectedServiceId]);
+
+  // Switching service drops add-ons that aren't offered with the new one.
+  React.useEffect(() => {
+    if (addons.length === 0) return;
+    setSelectedAddonIds((prev) => {
+      const kept = new Set(
+        Array.from(prev).filter((id) => {
+          const addon = addons.find((a) => a.id === id);
+          return addon ? addonAllowedFor(addon, selectedServiceId) : false;
+        }),
+      );
+      return kept.size === prev.size ? prev : kept;
+    });
+  }, [selectedServiceId, addons]);
 
   // ── Fetch availability when date/service/addons change ──
   React.useEffect(() => {
@@ -293,7 +314,8 @@ function BookingPageInner() {
 
   // ── Price calculation ──
   const selectedService = services.find((s) => s.id === selectedServiceId);
-  const selectedAddons = addons.filter((a) => selectedAddonIds.has(a.id));
+  const offeredAddons = addons.filter((a) => addonAllowedFor(a, selectedServiceId));
+  const selectedAddons = offeredAddons.filter((a) => selectedAddonIds.has(a.id));
 
   const servicePrice = selectedService?.price ?? 0;
   const addonsPrice = selectedAddons.reduce((sum, a) => sum + a.price, 0);
@@ -571,13 +593,13 @@ function BookingPageInner() {
                     <div className="flex items-center justify-center py-16 text-muted">
                       <Loader2 size={28} className="animate-spin" />
                     </div>
-                  ) : addons.length === 0 ? (
+                  ) : offeredAddons.length === 0 ? (
                     <p className="font-[family-name:var(--font-montserrat)] text-muted">
                       No add-ons available right now.
                     </p>
                   ) : (
                     <div className="flex flex-col gap-3">
-                      {addons.map((addon) => (
+                      {offeredAddons.map((addon) => (
                         <AddonCard
                           key={addon.id}
                           addon={addon}

@@ -18,6 +18,7 @@ import { checkRateLimit, getClientIp } from "@/src/lib/booking/rate-limit";
 import { hasAcceptedTerms, isValidEmail } from "@/src/lib/booking/validation";
 import { checkPromoCode, normalizePromoCode } from "@/src/lib/booking/promo";
 import { claimPromoUse, releasePromoUse } from "@/src/lib/booking/promo-usage";
+import { addonAllowedFor } from "@/src/lib/booking/addons";
 import { after } from "next/server";
 
 // Public booking submission endpoint.
@@ -134,7 +135,7 @@ export async function POST(request: Request) {
       } catch {
         return Response.json({ success: false, message: `Addon not found: ${addonId}` }, { status: 400 });
       }
-      if (!addon.active) {
+      if (!addon.active || !addonAllowedFor(addon, service.id)) {
         return Response.json({ success: false, message: `Addon is not available: ${addonId}` }, { status: 400 });
       }
       addons.push({
