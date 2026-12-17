@@ -689,10 +689,8 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
   padding: 14px;
 }
 .brand-strip {
+  --strip-gap: 26px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 26px;
   background: #bb86fc;
   color: #190c29;
   padding: 19px 0;
@@ -706,6 +704,22 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
 .brand-strip svg {
   width: 23px;
   flex-shrink: 0;
+}
+.brand-strip-track {
+  display: flex;
+  width: max-content;
+  animation: brand-strip-scroll 28s linear infinite;
+}
+.brand-strip-group {
+  display: flex;
+  align-items: center;
+  gap: var(--strip-gap);
+  padding-right: var(--strip-gap);
+}
+@keyframes brand-strip-scroll {
+  to {
+    transform: translateX(-50%);
+  }
 }
 .service-menu {
   border-top: 1px solid var(--ui-line);
@@ -1319,7 +1333,7 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
     font-size: 0.875rem;
   }
   .brand-strip {
-    gap: 40px;
+    --strip-gap: 40px;
     font-size: 1.6rem;
     padding-block: 23px;
   }

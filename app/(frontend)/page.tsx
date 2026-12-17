@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Scissors, Moon, Sparkles, Star } from "lucide-react";
 import { ActionLink } from "@/components/ui/ActionLink";
@@ -144,15 +145,22 @@ export default async function HomePage() {
       </section>
 
       <div className="brand-strip" aria-hidden="true">
-        <span>STAY SHARP</span>
-        <Star />
-        <span>STAY YOU</span>
-        <Star />
-        <span>PASTO.HAIR</span>
-        <Star />
-        <span>STAY SHARP</span>
-        <Star />
-        <span>STAY YOU</span>
+        <div className="brand-strip-track">
+          {[0, 1].map((copy) => (
+            <div className="brand-strip-group" key={copy}>
+              {[0, 1, 2].map((rep) => (
+                <Fragment key={rep}>
+                  <span>STAY SHARP</span>
+                  <Star />
+                  <span>STAY YOU</span>
+                  <Star />
+                  <span>PASTO.HAIR</span>
+                  <Star />
+                </Fragment>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
 
       <section className="site-container site-section">
