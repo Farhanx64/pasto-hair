@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     after(() =>
       sendCancellationNotice({
         customerName: booking.customerName,
-        customerEmail: booking.customerEmail,
+        customerEmail: booking.customerEmail ?? "",
         customerPhone: booking.customerPhone,
         service: booking.service,
         localDate: booking.localDate,

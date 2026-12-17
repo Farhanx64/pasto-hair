@@ -71,7 +71,6 @@ export const Bookings: CollectionConfig = {
     {
       name: "customerEmail",
       type: "email",
-      required: true,
     },
     {
       name: "customerPhone",

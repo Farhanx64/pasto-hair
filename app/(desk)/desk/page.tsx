@@ -21,6 +21,8 @@ import {
 import { DeskLogin } from "./DeskLogin";
 import { PaymentButtons } from "./PaymentButtons";
 import { SignOut } from "./SignOut";
+import { AddAppointment } from "./AddAppointment";
+import { DeleteAppointment } from "./DeleteAppointment";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +60,7 @@ export default async function DeskPage({
   const today = todayInShop();
   const date = isIsoDate(rawDate) ? rawDate : today;
 
-  const [bookings, services] = await Promise.all([
+  const [bookings, services, addons] = await Promise.all([
     payload.find({
       collection: "bookings",
       where: {
@@ -73,6 +75,15 @@ export default async function DeskPage({
     }),
     payload.find({
       collection: "services",
+      sort: "sortOrder",
+      limit: 100,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "addons",
+      where: { active: { equals: true } },
+      sort: "sortOrder",
       limit: 100,
       depth: 0,
       overrideAccess: true,
@@ -171,6 +182,24 @@ export default async function DeskPage({
         <h2>The appointments</h2>
         <span>{s.appointments} on the books</span>
       </div>
+      <AddAppointment
+        date={date}
+        services={services.docs
+          .filter((svc) => svc.active)
+          .map((svc) => ({
+            id: String(svc.id),
+            name: svc.name,
+            price: svc.price,
+            durationMinutes: svc.durationMinutes,
+          }))}
+        addons={addons.docs.map((a) => ({
+          id: String(a.id),
+          name: a.name,
+          price: a.price,
+          durationMinutes: a.durationMinutes,
+          services: a.services ?? [],
+        }))}
+      />
       <ol className="desk-appointments">
         {docs.length === 0 && (
           <li className="desk-empty">
@@ -218,6 +247,10 @@ export default async function DeskPage({
               status={b.paymentStatus ?? "unpaid"}
               method={b.paymentMethod ?? null}
               amountPaid={b.amountPaid ?? null}
+            />
+            <DeleteAppointment
+              id={b.id}
+              label={`${b.customerName}'s ${clock(b.localStartTime)} appointment`}
             />
           </li>
         ))}

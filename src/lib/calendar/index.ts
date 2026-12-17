@@ -351,6 +351,7 @@ export async function createCalendarEvent(
 export async function deleteCalendarEvent(
   calendarId: string,
   eventId: string,
+  { notifyGuests = true }: { notifyGuests?: boolean } = {},
 ): Promise<boolean> {
   if (!isConfigured()) {
     return false;
@@ -358,7 +359,7 @@ export async function deleteCalendarEvent(
 
   try {
     await calendarFetch(
-      `${cal(calendarId)}/events/${encodeURIComponent(eventId)}?sendUpdates=all`,
+      `${cal(calendarId)}/events/${encodeURIComponent(eventId)}?sendUpdates=${notifyGuests ? "all" : "none"}`,
       { method: "DELETE" },
     );
     return true;
@@ -466,7 +467,7 @@ export async function createCalendarEventFromLegacy(
     `Service: ${serviceName}${addonText}`,
     `Total: $${totalPrice}`,
     `Phone: ${customerPhone}`,
-    `Email: ${customerEmail}`,
+    customerEmail ? `Email: ${customerEmail}` : "",
     `Submission ID: ${submissionId}`,
     notesText,
   ]
@@ -479,7 +480,7 @@ export async function createCalendarEventFromLegacy(
     description,
     startISO,
     endISO,
-    guestEmail: customerEmail,
+    guestEmail: customerEmail || undefined,
     submissionId,
     service: serviceName,
     phone: customerPhone,

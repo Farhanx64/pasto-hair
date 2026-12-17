@@ -1660,6 +1660,137 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
 .desk-payment-result button {
   font-size: 0.75rem;
 }
+.desk-delete {
+  display: block;
+  margin: 10px 0 0 auto;
+  min-height: 44px;
+  padding-inline: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.desk-delete:hover {
+  color: var(--destructive);
+}
+.desk-delete-confirm {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--destructive);
+  border-radius: 4px;
+  display: grid;
+  gap: 10px;
+  font-size: 0.8125rem;
+}
+.desk-delete-confirm > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.desk-delete-confirm button {
+  min-height: 44px;
+  border-radius: 4px;
+  border: 1px solid var(--ui-line);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.desk-delete-confirm .desk-delete-yes {
+  background: var(--destructive);
+  border-color: var(--destructive);
+  color: #fff;
+}
+.desk-add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-bottom: 20px;
+  padding-inline: 18px;
+  border-radius: 4px;
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.desk-add-form {
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  display: grid;
+  gap: 16px;
+}
+.desk-add-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.desk-add-head h3 {
+  font-family: var(--font-oswald), sans-serif;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.desk-add-head button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.desk-add-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.desk-add-grid label,
+.desk-add-grid fieldset {
+  display: grid;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.desk-add-grid label span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.desk-add-grid input:not([type="checkbox"]),
+.desk-add-grid select {
+  height: 44px;
+  width: 100%;
+  border-radius: 4px;
+  border: 1px solid var(--ui-line);
+  background: var(--background);
+  color: var(--foreground);
+  padding-inline: 10px;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.desk-add-wide {
+  grid-column: 1 / -1;
+}
+.desk-add-addons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.desk-add-addons label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+.desk-add-addons input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ui-primary);
+}
+.desk-add-submit {
+  width: 100%;
+}
 .desk-empty {
   grid-column: 1 / -1;
   border: 1px dashed var(--ui-line);
