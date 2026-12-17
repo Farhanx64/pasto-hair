@@ -28,6 +28,7 @@ import { BusinessSettings } from "./globals/BusinessSettings";
 import { BookingSettings } from "./globals/BookingSettings";
 import { Theme } from "./globals/Theme";
 import { Legal } from "./globals/Legal";
+import { resendEmailAdapter } from "./src/lib/email/payloadAdapter";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -95,6 +96,7 @@ export default buildConfig({
   collections: [Users, Media, Services, Addons, Staff, AvailabilityRules, BlockedDates, Bookings, GalleryItems, Testimonials, PromoCodes, Customers, CustomerSessions, CustomerLoginTokens, EmailOptOuts],
   globals: [BusinessSettings, BookingSettings, Theme, Legal],
   editor: lexicalEditor(),
+  email: resendEmailAdapter,
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
