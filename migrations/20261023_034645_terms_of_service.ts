@@ -1,4 +1,4 @@
-import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-sqlite'
+import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-d1-sqlite'
 
 import { buildStarterTerms, DEFAULT_CANCEL_CUTOFF_MINUTES } from '../src/lib/legal/terms-template'
 

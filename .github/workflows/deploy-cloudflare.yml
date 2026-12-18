@@ -1,0 +1,116 @@
+name: Deploy to Cloudflare
+
+# Deploys the cloudflare branch to its workers.dev address. Skips (green)
+# until CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and PAYLOAD_SECRET are
+# set as repository secrets. Add main here at cutover.
+on:
+  push:
+    branches: [cloudflare]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -n "$PAYLOAD_SECRET" ] || missing="$missing PAYLOAD_SECRET"
+          if [ -n "$missing" ]; then
+            echo "::notice::Skipping deploy. Missing repository secrets:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - if: steps.check.outputs.ready == 'true'
+        run: npm ci
+
+      - if: steps.check.outputs.ready == 'true'
+        run: npm test
+
+      - name: Create D1 and R2 if missing
+        id: resources
+        if: steps.check.outputs.ready == 'true'
+        run: node scripts/ci/ensure-resources.mjs
+
+      - name: Migrate database
+        if: steps.check.outputs.ready == 'true'
+        run: npm run deploy:database
+        env:
+          NODE_ENV: production
+
+      - name: Seed starter content on a new database
+        if: steps.check.outputs.ready == 'true' && steps.resources.outputs.fresh == 'true'
+        run: npx tsx scripts/seed.ts
+        env:
+          NODE_ENV: production
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+
+      # No-op unless a "Pasto site import" event is waiting on the booking calendar.
+      - name: Import customers
+        if: steps.check.outputs.ready == 'true'
+        run: npx tsx scripts/import-customers.ts
+        env:
+          NODE_ENV: production
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}
+          GOOGLE_CALENDAR_CLIENT_EMAIL: ${{ secrets.GOOGLE_CALENDAR_CLIENT_EMAIL }}
+          GOOGLE_CALENDAR_PRIVATE_KEY: ${{ secrets.GOOGLE_CALENDAR_PRIVATE_KEY }}
+
+      # payload-types.ts is gitignored; the build type-checks against it.
+      - name: Generate Payload types
+        if: steps.check.outputs.ready == 'true'
+        run: npm run generate:types
+        env:
+          CLOUDFLARE_LOCAL_BINDINGS: "1"
+          PAYLOAD_SECRET: build-placeholder-not-used-at-runtime
+
+      - name: Build and deploy Worker
+        if: steps.check.outputs.ready == 'true'
+        run: npm run deploy:app
+        env:
+          NODE_ENV: production
+          PAYLOAD_SECRET: build-placeholder-not-used-at-runtime
+
+      - name: Set Worker secrets
+        if: steps.check.outputs.ready == 'true'
+        run: node scripts/ci/sync-secrets.mjs
+        env:
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          MARKETING_EMAIL_FROM: ${{ secrets.MARKETING_EMAIL_FROM }}
+          GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+          GOOGLE_CALENDAR_CLIENT_EMAIL: ${{ secrets.GOOGLE_CALENDAR_CLIENT_EMAIL }}
+          GOOGLE_CALENDAR_PRIVATE_KEY: ${{ secrets.GOOGLE_CALENDAR_PRIVATE_KEY }}
