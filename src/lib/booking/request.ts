@@ -44,3 +44,31 @@ export async function recentBookingBlocks(
     .filter((b) => b.localStartTime && b.localEndTime)
     .map((b) => ({ start: b.localStartTime as string, end: b.localEndTime as string }));
 }
+
+// Two requests for the same time can both pass the open-times check before
+// either is saved. D1 saves one write at a time, so after saving, each booking
+// looks for an overlapping one saved just before it; the later one backs out.
+export async function lostSlotRace(
+  payload: BasePayload,
+  booking: { id: number | string; localDate: string; localStartTime: string; localEndTime: string },
+  now: Date,
+): Promise<boolean> {
+  const result = await payload.find({
+    collection: "bookings",
+    where: {
+      and: [
+        { id: { less_than: booking.id } },
+        { localDate: { equals: booking.localDate } },
+        { status: { in: ["pending", "confirmed"] } },
+        { localStartTime: { less_than: booking.localEndTime } },
+        { localEndTime: { greater_than: booking.localStartTime } },
+        { createdAt: { greater_than: new Date(now.getTime() - RECENT_MS).toISOString() } },
+      ],
+    },
+    depth: 0,
+    limit: 1,
+    pagination: false,
+    select: { localDate: true },
+  });
+  return result.docs.length > 0;
+}
