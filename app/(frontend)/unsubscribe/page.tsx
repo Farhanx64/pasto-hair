@@ -1,10 +1,12 @@
+import { Footer } from "@/components/layout/Footer";
+import { Barcode } from "@/components/ui/Brand";
 import Link from "next/link";
 
 import { verifyUnsubscribe } from "@/src/lib/marketing/unsubscribe";
 
 import { UnsubscribeConfirm } from "./UnsubscribeConfirm";
 
-// Force the full Node.js runtime (never edge) — required on cPanel/Passenger.
+// Node.js runtime (never edge). On Cloudflare this runs under nodejs_compat.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -23,32 +25,43 @@ export default async function UnsubscribePage({ searchParams }: Args) {
   const email = verifyUnsubscribe(e, t);
 
   return (
-    <main className="min-h-dvh flex items-center justify-center px-5 py-24">
-      <div className="w-full max-w-[440px] rounded-2xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.04)] p-8 text-center backdrop-blur-[12px]">
-        <h1 className="font-[family-name:var(--font-oswald)] text-2xl uppercase tracking-[0.05em] text-foreground">
-          {email ? "Unsubscribe" : "Link not valid"}
-        </h1>
-        <p className="mt-3 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-[#8a8f98] wrap-anywhere">
-          {email ? (
-            <>
-              Stop promo emails to <span className="text-foreground">{email}</span>? You&rsquo;ll still
-              get confirmations for appointments you book.
-            </>
+    <>
+      <div className="utility-page">
+        <div className="utility-card">
+          <div className="section-meta">
+            <span>YOUR INBOX / YOUR CALL</span>
+            <Barcode />
+          </div>
+          <h1 className="font-[family-name:var(--font-oswald)] text-2xl uppercase tracking-[0.05em] text-foreground">
+            {email ? "Unsubscribe" : "Link not valid"}
+          </h1>
+          <p className="mt-3 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted wrap-anywhere">
+            {email ? (
+              <>
+                Stop promo emails to{" "}
+                <span className="text-foreground">{email}</span>? You&rsquo;ll
+                still get confirmations for appointments you book.
+              </>
+            ) : (
+              <>
+                This link is incomplete. Reply &ldquo;unsubscribe&rdquo; to the
+                email and we&rsquo;ll take you off the list.
+              </>
+            )}
+          </p>
+          {email && e && t ? (
+            <UnsubscribeConfirm e={e} t={t} />
           ) : (
-            <>This link is incomplete. Reply &ldquo;unsubscribe&rdquo; to the email and we&rsquo;ll take you off the list.</>
+            <Link
+              href="/"
+              className="mt-7 inline-block font-[family-name:var(--font-montserrat)] text-xs font-semibold uppercase tracking-[0.1em] text-accent"
+            >
+              Back to site
+            </Link>
           )}
-        </p>
-        {email && e && t ? (
-          <UnsubscribeConfirm e={e} t={t} />
-        ) : (
-          <Link
-            href="/"
-            className="mt-7 inline-block font-[family-name:var(--font-montserrat)] text-xs font-semibold uppercase tracking-[0.1em] text-accent"
-          >
-            Back to site
-          </Link>
-        )}
+        </div>
       </div>
-    </main>
+      <Footer hideMobileCTA />
+    </>
   );
 }

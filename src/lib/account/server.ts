@@ -14,8 +14,8 @@
 import "server-only";
 
 import config from "@payload-config";
-import { eq } from "@payloadcms/db-sqlite/drizzle";
-import type { SQLiteAdapter } from "@payloadcms/db-sqlite";
+import { eq } from "@payloadcms/db-d1-sqlite/drizzle";
+import type { SQLiteAdapter } from "@payloadcms/db-d1-sqlite";
 import { cookies } from "next/headers";
 import { getPayload } from "payload";
 
@@ -182,5 +182,5 @@ export async function findBookingsForEmail(email: string): Promise<Booking[]> {
     sort: "-localDate",
   });
   const target = email.toLowerCase();
-  return result.docs.filter((b) => b.customerEmail.trim().toLowerCase() === target);
+  return result.docs.filter((b) => (b.customerEmail ?? "").trim().toLowerCase() === target);
 }

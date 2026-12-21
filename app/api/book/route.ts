@@ -18,6 +18,10 @@ import { checkRateLimit, getClientIp } from "@/src/lib/booking/rate-limit";
 import { hasAcceptedTerms, isValidEmail } from "@/src/lib/booking/validation";
 import { checkPromoCode, normalizePromoCode } from "@/src/lib/booking/promo";
 import { claimPromoUse, releasePromoUse } from "@/src/lib/booking/promo-usage";
+import { addonAllowedFor } from "@/src/lib/booking/addons";
+import { lostSlotRace, recentBookingBlocks } from "@/src/lib/booking/request";
+import { sharedLimitAllows, tooMany } from "@/src/lib/security/shared-limit";
+import { after } from "next/server";
 
 // Public booking submission endpoint.
 //
@@ -28,7 +32,7 @@ import { claimPromoUse, releasePromoUse } from "@/src/lib/booking/promo-usage";
 // collection: every non-POST verb returned 405, so the admin panel could not
 // delete or edit a booking. Do not rename this back to `bookings`.
 
-// Force the full Node.js runtime (never edge) — required on cPanel/Passenger.
+// Node.js runtime (never edge). On Cloudflare this runs under nodejs_compat.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -46,6 +50,16 @@ const IP_LIMIT_WINDOW_MS = 10 * 60_000; // 10 min
 const EMAIL_LIMIT_MAX = 5;
 const EMAIL_LIMIT_WINDOW_MS = 60 * 60_000; // 1 hr
 
+// Oversized fields used to reach the calendar and database and fail there with
+// a 500. Anything past these is refused up front.
+const MAX_BODY_BYTES = 16_000;
+const MAX_LEN = { name: 100, email: 254, phone: 40, notes: 1000, submissionId: 100, promoCode: 40 };
+const MAX_ADDONS = 20;
+
+function tooLong(field: string): Response {
+  return Response.json({ success: false, message: `${field} is too long` }, { status: 400 });
+}
+
 export async function POST(request: Request) {
   const ip = getClientIp(request);
   const ipLimit = checkRateLimit(`ip:${ip}`, IP_LIMIT_MAX, IP_LIMIT_WINDOW_MS);
@@ -56,11 +70,20 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!(await sharedLimitAllows(`book:${ip}`))) {
+    return tooMany("Too many booking attempts. Please try again in a few minutes.");
+  }
+
   let body: BookingRequest;
 
   // 1. Parse request body
   try {
-    body = (await request.json()) as BookingRequest;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) {
+      return Response.json({ success: false, message: "Request is too large" }, { status: 413 });
+    }
+    body = JSON.parse(raw) as BookingRequest;
+    if (!body || typeof body !== "object") throw new Error("not an object");
   } catch {
     return Response.json(
       { success: false, message: "Invalid JSON body" },
@@ -92,6 +115,22 @@ export async function POST(request: Request) {
   if (!submissionId || typeof submissionId !== "string" || !submissionId.trim()) {
     return Response.json({ success: false, message: "submissionId is required" }, { status: 400 });
   }
+  if (name.length > MAX_LEN.name) return tooLong("name");
+  if (email.length > MAX_LEN.email) return tooLong("email");
+  if (phone.length > MAX_LEN.phone) return tooLong("phone");
+  if (submissionId.length > MAX_LEN.submissionId) return tooLong("submissionId");
+  if (notes !== undefined && notes !== null && (typeof notes !== "string" || notes.length > MAX_LEN.notes)) {
+    return Response.json(
+      { success: false, message: `notes must be text up to ${MAX_LEN.notes} characters` },
+      { status: 400 },
+    );
+  }
+  if (promoCode !== undefined && promoCode !== null && (typeof promoCode !== "string" || promoCode.length > MAX_LEN.promoCode)) {
+    return Response.json({ success: false, message: "promoCode is invalid" }, { status: 400 });
+  }
+  if (addonIds !== undefined && (!Array.isArray(addonIds) || addonIds.length > MAX_ADDONS)) {
+    return Response.json({ success: false, message: "addonIds is invalid" }, { status: 400 });
+  }
   if (!hasAcceptedTerms(acceptedTerms)) {
     return Response.json(
       { success: false, message: "Please agree to the Terms of Service to book your appointment." },
@@ -107,7 +146,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const normalizedAddonIds: string[] = Array.isArray(addonIds) ? addonIds.filter((id): id is string => typeof id === "string") : [];
+  const normalizedAddonIds: string[] = Array.isArray(addonIds)
+    ? Array.from(new Set(addonIds.filter((id): id is string => typeof id === "string")))
+    : [];
 
   try {
     const payload = await getPayload({ config });
@@ -133,7 +174,7 @@ export async function POST(request: Request) {
       } catch {
         return Response.json({ success: false, message: `Addon not found: ${addonId}` }, { status: 400 });
       }
-      if (!addon.active) {
+      if (!addon.active || !addonAllowedFor(addon, service.id)) {
         return Response.json({ success: false, message: `Addon is not available: ${addonId}` }, { status: 400 });
       }
       addons.push({
@@ -226,13 +267,16 @@ export async function POST(request: Request) {
       // failBehavior === "open": proceed with empty busy blocks
     }
 
+    const now = new Date();
+    busyBlocks = busyBlocks.concat(await recentBookingBlocks(payload, localDate, now));
+
     const validSlots = generateSlots({
       dateStr: localDate,
       totalDurationMinutes,
       weeklyAvailability,
       blockedDates,
       busyBlocks,
-      now: new Date(),
+      now,
       minLeadTimeMinutes: bookingSettings.minLeadTimeMinutes ?? 0,
       maxBookingWindowDays: bookingSettings.maxBookingWindowDays ?? undefined,
     });
@@ -312,14 +356,80 @@ export async function POST(request: Request) {
       );
     }
 
-    // 11. Check for race-condition duplicate on calendar right before creating event
-    let calendarEventId: string | undefined;
-    const existingEventId = await findEventBySubmissionId(calendarId, submissionId, localDate);
-    if (existingEventId) {
-      calendarEventId = existingEventId;
+    // 11. Save the booking first, so two requests for the same time can see
+    // each other before either reaches the calendar.
+    // Server-generated, not derived from submissionId: submissionId is supplied
+    // by the client, so a client could choose a predictable one. The cancel link
+    // must be unguessable.
+    const cancelToken = randomUUID();
+    const releasePromo = async () => {
+      if (promoDocId === null) return;
+      await releasePromoUse(payload, promoDocId).catch((err) =>
+        console.error("[bookings] Promo use release failed:", err),
+      );
+    };
+
+    let booking;
+    try {
+      booking = await payload.create({
+        collection: "bookings",
+        data: {
+          submissionId,
+          cancelToken,
+          status: "confirmed",
+          customerName: name,
+          customerEmail: email,
+          customerPhone: phone,
+          service: serviceId,
+          addons: normalizedAddonIds.map((id) => ({ addon: id })),
+          notes: notes ?? null,
+          localDate,
+          localStartTime,
+          localEndTime,
+          timeZone: "America/New_York",
+          totalPrice: priceSummary.total,
+          discountPercent: priceSummary.discountPercent,
+          discountAmount: priceSummary.discountAmount,
+          promoCode: priceSummary.promoCode,
+          promoDiscountAmount: priceSummary.promoDiscountAmount,
+          eveningSurcharge: priceSummary.hasEveningSurcharge,
+          calendarEventId: null,
+          termsAcceptedAt: new Date().toISOString(),
+        },
+      });
+    } catch (err) {
+      await releasePromo();
+      const duplicate = await payload.find({
+        collection: "bookings",
+        where: { submissionId: { equals: submissionId } },
+        limit: 1,
+        depth: 0,
+      });
+      if (duplicate.docs.length > 0) {
+        return Response.json({
+          success: true,
+          message: "Already booked",
+          eventId: duplicate.docs[0].calendarEventId ?? undefined,
+        });
+      }
+      throw err;
     }
 
-    // 12. Create Google Calendar event (skip if already found or not configured)
+    // 12. If another booking for an overlapping time was saved just before this
+    // one, this one backs out.
+    if (await lostSlotRace(payload, { id: booking.id, localDate, localStartTime, localEndTime }, now)) {
+      await payload.delete({ collection: "bookings", id: booking.id, depth: 0 });
+      await releasePromo();
+      return Response.json(
+        { success: false, message: "The requested time slot is no longer available" },
+        { status: 400 },
+      );
+    }
+
+    // 13. Create the Google Calendar event (skip if already there or not configured)
+    let calendarEventId: string | undefined =
+      (await findEventBySubmissionId(calendarId, submissionId, localDate)) ?? undefined;
+
     if (!calendarEventId) {
       try {
         calendarEventId = await createCalendarEventFromLegacy({
@@ -338,54 +448,17 @@ export async function POST(request: Request) {
         });
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
-        // If calendar is simply not configured, proceed without event ID
         if (errMsg !== "Google Calendar is not configured") {
           console.error("[bookings] Calendar event creation failed:", err);
-          // Don't expose internal error — still create the Payload record
         }
       }
     }
 
-    // 13. Create Payload booking record
-    // Server-generated, not derived from submissionId: submissionId is supplied
-    // by the client, so a client could choose a predictable one. The cancel link
-    // must be unguessable.
-    const cancelToken = randomUUID();
-
-    const booking = await payload.create({
-      collection: "bookings",
-      data: {
-        submissionId,
-        cancelToken,
-        status: "confirmed",
-        customerName: name,
-        customerEmail: email,
-        customerPhone: phone,
-        service: serviceId,
-        addons: normalizedAddonIds.map((id) => ({ addon: id })),
-        notes: notes ?? null,
-        localDate,
-        localStartTime,
-        localEndTime,
-        timeZone: "America/New_York",
-        totalPrice: priceSummary.total,
-        discountPercent: priceSummary.discountPercent,
-        discountAmount: priceSummary.discountAmount,
-        promoCode: priceSummary.promoCode,
-        promoDiscountAmount: priceSummary.promoDiscountAmount,
-        eveningSurcharge: priceSummary.hasEveningSurcharge,
-        calendarEventId: calendarEventId ?? null,
-        termsAcceptedAt: new Date().toISOString(),
-      },
-    }).catch(async (err) => {
-      // The booking didn't save, so it shouldn't keep the promo use claimed in 10a.
-      if (promoDocId !== null) {
-        await releasePromoUse(payload, promoDocId).catch((releaseErr) =>
-          console.error("[bookings] Promo use release failed:", releaseErr),
-        );
-      }
-      throw err;
-    });
+    if (calendarEventId) {
+      await payload
+        .update({ collection: "bookings", id: booking.id, data: { calendarEventId }, depth: 0 })
+        .catch((err) => console.error("[bookings] Saving calendar event id failed:", err));
+    }
 
     // 14. Send confirmation email + owner notification (non-blocking — failure does not fail the booking)
     const emailData = {
@@ -416,11 +489,17 @@ export async function POST(request: Request) {
         email: businessSettings.email ?? undefined,
       },
     };
-    sendConfirmationEmail(emailData).catch((err) => {
-      console.error("[bookings] Confirmation email failed (non-fatal):", err);
-    });
-    sendOwnerNotification(emailData).catch((err) => {
-      console.error("[bookings] Owner notification failed (non-fatal):", err);
+    // after(): Workers can stop work once the response is sent, so the sends
+    // are registered to finish after it instead of floating.
+    after(async () => {
+      await Promise.all([
+        sendConfirmationEmail(emailData).catch((err) => {
+          console.error("[bookings] Confirmation email failed (non-fatal):", err);
+        }),
+        sendOwnerNotification(emailData).catch((err) => {
+          console.error("[bookings] Owner notification failed (non-fatal):", err);
+        }),
+      ]);
     });
 
     return Response.json({

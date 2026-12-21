@@ -47,12 +47,12 @@ export function CancelConfirm({ token }: { token: string }) {
       <div
         role="status"
         aria-live="polite"
-        className="mt-6 rounded-xl border border-[rgba(255,255,255,0.08)] bg-[#0f0f12] p-5 text-center"
+        className="mt-6 rounded-xl border border-[rgb(var(--tint-rgb)/0.08)] bg-bg-elevated p-5 text-center"
       >
         <p className="font-[family-name:var(--font-oswald)] text-lg uppercase tracking-[0.05em] text-champagne">
           Cancelled
         </p>
-        <p className="mt-2 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-[#8a8f98]">
+        <p className="mt-2 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted">
           That&rsquo;s sorted — your appointment is cancelled and we&rsquo;ve let the shop know.
           No need to do anything else.
         </p>
@@ -71,7 +71,7 @@ export function CancelConfirm({ token }: { token: string }) {
       {state === "error" && (
         <p
           role="alert"
-          className="mb-4 rounded-xl border border-[rgba(248,113,113,0.3)] bg-[rgba(248,113,113,0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
+          className="mb-4 rounded-xl border border-[rgb(var(--destructive-rgb)/0.3)] bg-[rgb(var(--destructive-rgb)/0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
         >
           {error}
         </p>
@@ -79,7 +79,7 @@ export function CancelConfirm({ token }: { token: string }) {
 
       {state === "confirming" ? (
         <>
-          <p className="mb-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-[#8a8f98]">
+          <p className="mb-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted">
             This can&rsquo;t be undone — you&rsquo;d need to book again, and the time may go to
             someone else.
           </p>
@@ -87,7 +87,7 @@ export function CancelConfirm({ token }: { token: string }) {
             <Button
               variant="secondary"
               size="md"
-              className="flex-1 !border-[rgba(248,113,113,0.4)] !text-[#f87171] hover:!border-[#f87171] hover:!text-[#f87171]"
+              className="flex-1 !border-[rgb(var(--destructive-rgb)/0.4)] !text-destructive hover:!border-[var(--destructive)] hover:!text-destructive"
               disabled={state !== "confirming"}
               onClick={cancel}
             >
@@ -107,7 +107,7 @@ export function CancelConfirm({ token }: { token: string }) {
         <Button
           variant="secondary"
           size="md"
-          className="w-full !border-[rgba(248,113,113,0.4)] !text-[#f87171] hover:!border-[#f87171]"
+          className="w-full !border-[rgb(var(--destructive-rgb)/0.4)] !text-destructive hover:!border-[var(--destructive)]"
           disabled={state === "working"}
           onClick={() => setState("confirming")}
         >

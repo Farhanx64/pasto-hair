@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Reveal } from "@/components/ui/Reveal";
-import { Ambient } from "@/components/ui/Ambient";
+import { PageHeading } from "@/components/ui/PageHeading";
 import { Footer } from "@/components/layout/Footer";
 import { PageWrapper } from "@/components/layout/PageWrapper";
 import { getPayload } from "payload";
@@ -26,7 +26,10 @@ async function getTermsData() {
     ]);
     return { legal, business };
   } catch {
-    return { legal: null as Legal | null, business: null as BusinessSetting | null };
+    return {
+      legal: null as Legal | null,
+      business: null as BusinessSetting | null,
+    };
   }
 }
 
@@ -47,33 +50,35 @@ export default async function TermsPage() {
   const body = legal?.termsBody;
   const hasBody = !!body?.root?.children?.length;
   const contact = [
-    business?.phone && { icon: Phone, label: business.phone, href: `tel:${business.phone}` },
-    business?.email && { icon: Mail, label: business.email, href: `mailto:${business.email}` },
+    business?.phone && {
+      icon: Phone,
+      label: business.phone,
+      href: `tel:${business.phone}`,
+    },
+    business?.email && {
+      icon: Mail,
+      label: business.email,
+      href: `mailto:${business.email}`,
+    },
     business?.address && { icon: MapPin, label: business.address },
   ].filter(Boolean) as { icon: typeof Phone; label: string; href?: string }[];
 
   return (
     <PageWrapper className="flex flex-col min-h-screen">
-      <div className="flex-1 py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[760px] mx-auto">
-          {/* Header */}
-          <div className="relative overflow-hidden mb-12">
-            <Ambient className="-top-40 -left-28" color="violet" size={560} />
-            <Reveal className="relative">
-              <span className="eyebrow mb-5">The fine print</span>
-              <h1
-                className="font-[family-name:var(--font-oswald)] font-bold uppercase tracking-widest text-foreground mt-4 mb-5"
-                style={{ fontSize: "clamp(2.5rem, 6vw, 4.5rem)", lineHeight: 1.05 }}
-              >
-                Terms of Service
-              </h1>
-              {legal?.termsUpdatedAt && (
-                <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98]">
-                  Last updated {formatUpdated(legal.termsUpdatedAt)}
-                </p>
-              )}
-            </Reveal>
-          </div>
+      <div className="site-container inner-page legal-content">
+        <div>
+          <PageHeading
+            number="04"
+            eyebrow="The fine print"
+            title="Terms of service."
+          >
+            <p>Everything to know before you take a seat.</p>
+            {legal?.termsUpdatedAt && (
+              <p className="mt-3 text-sm">
+                Last updated {formatUpdated(legal.termsUpdatedAt)}
+              </p>
+            )}
+          </PageHeading>
 
           {hasBody ? (
             <Reveal>
@@ -86,9 +91,10 @@ export default async function TermsPage() {
               <p className="font-[family-name:var(--font-oswald)] text-lg uppercase tracking-wide text-foreground mb-2">
                 Terms coming soon
               </p>
-              <p className="font-[family-name:var(--font-montserrat)] text-sm text-[#8a8f98]">
-                We&apos;re putting the finishing touches on these. Questions in the meantime?
-                Reach out and we&apos;ll walk you through how booking works.
+              <p className="font-[family-name:var(--font-montserrat)] text-sm text-muted">
+                We&apos;re putting the finishing touches on these. Questions in
+                the meantime? Reach out and we&apos;ll walk you through how
+                booking works.
               </p>
             </GlassCard>
           )}
@@ -96,13 +102,17 @@ export default async function TermsPage() {
           {/* Contact — from Business Settings, so it stays current when the terms don't */}
           {contact.length > 0 && (
             <GlassCard className="mt-4 px-6 sm:px-10 py-6" hover={false}>
-              <h2 className="font-[family-name:var(--font-oswald)] text-sm font-semibold uppercase tracking-widest text-[#8a8f98] mb-4">
+              <h2 className="font-[family-name:var(--font-oswald)] text-sm font-semibold uppercase tracking-widest text-muted mb-4">
                 Get in touch
               </h2>
               <ul className="flex flex-col gap-3">
                 {contact.map(({ icon: Icon, label, href }) => (
                   <li key={label} className="flex items-center gap-3">
-                    <Icon size={16} className="flex-shrink-0 text-accent" aria-hidden="true" />
+                    <Icon
+                      size={16}
+                      className="flex-shrink-0 text-accent"
+                      aria-hidden="true"
+                    />
                     {href ? (
                       <a
                         href={href}
