@@ -11,6 +11,7 @@ import {
   CalendarDays,
   ArrowUpRight,
   Scissors,
+  BarChart3,
 } from "lucide-react";
 import {
   isIsoDate,
@@ -23,6 +24,7 @@ import { PaymentButtons } from "./PaymentButtons";
 import { SignOut } from "./SignOut";
 import { AddAppointment } from "./AddAppointment";
 import { DeleteAppointment } from "./DeleteAppointment";
+import { Stat } from "./DeskStat";
 
 export const dynamic = "force-dynamic";
 
@@ -123,9 +125,14 @@ export default async function DeskPage({
             <span>All lined up.</span>
           </h1>
         </div>
-        <Link href="/" className="desk-site-link">
-          Public site <ArrowUpRight size={18} aria-hidden="true" />
-        </Link>
+        <div className="desk-intro-links">
+          <Link href="/desk/insights" className="desk-site-link">
+            Insights <BarChart3 size={18} aria-hidden="true" />
+          </Link>
+          <Link href="/" className="desk-site-link">
+            Public site <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       <nav aria-label="Day" className="desk-day-nav">
@@ -255,34 +262,6 @@ export default async function DeskPage({
           </li>
         ))}
       </ol>
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  sub,
-  accent,
-  warn,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  accent?: boolean;
-  warn?: boolean;
-}) {
-  return (
-    <div
-      className={`desk-stat ${accent ? "desk-stat-collected" : ""} ${warn ? "desk-stat-warning" : ""}`}
-    >
-      <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
-      <p
-        className={`font-heading text-2xl font-semibold ${accent ? "text-accent" : ""} ${warn ? "text-[var(--destructive)]" : ""}`}
-      >
-        {value}
-      </p>
-      {sub && <p className="text-xs text-muted">{sub}</p>}
     </div>
   );
 }
