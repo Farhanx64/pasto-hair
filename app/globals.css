@@ -1617,11 +1617,14 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
 }
 .desk-payment-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-top: 14px;
 }
 .desk-payment-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 46px;
   border-radius: 4px;
   background: var(--ui-primary);
@@ -1917,7 +1920,7 @@ html[data-theme="light"] :is(.public-site, .desk-site) {
     padding: 36px;
   }
   .desk-payment-actions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

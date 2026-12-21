@@ -1,5 +1,5 @@
 export type PaymentStatus = "unpaid" | "paid" | "no_show";
-export type PaymentMethod = "cash" | "apple_pay" | "other";
+export type PaymentMethod = "cash" | "cash_app" | "apple_pay" | "other";
 
 export interface DeskBooking {
   totalPrice?: number | null;
@@ -21,7 +21,7 @@ export interface DaySummary {
 const money = (n: number) => Math.round(n * 100) / 100;
 
 export function summarizeDay(bookings: DeskBooking[]): DaySummary {
-  const byMethod: Record<PaymentMethod, number> = { cash: 0, apple_pay: 0, other: 0 };
+  const byMethod: Record<PaymentMethod, number> = { cash: 0, cash_app: 0, apple_pay: 0, other: 0 };
   let expected = 0;
   let collected = 0;
   let unpaid = 0;
@@ -50,7 +50,10 @@ export function summarizeDay(bookings: DeskBooking[]): DaySummary {
     appointments: bookings.length,
     expected: money(expected),
     collected: money(collected),
-    byMethod: { cash: money(byMethod.cash), apple_pay: money(byMethod.apple_pay), other: money(byMethod.other) },
+    byMethod: {
+      cash: money(byMethod.cash),
+      cash_app: money(byMethod.cash_app),
+      apple_pay: money(byMethod.apple_pay), other: money(byMethod.other) },
     unpaid,
     unpaidAmount: money(unpaidAmount),
     noShows,
