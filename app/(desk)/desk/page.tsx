@@ -173,7 +173,7 @@ export default async function DeskPage({
         />
       </section>
       <p className="desk-methods">
-        Cash {usd(s.byMethod.cash)} · Apple Pay {usd(s.byMethod.apple_pay)} ·
+        Cash {usd(s.byMethod.cash)} · Cash App {usd(s.byMethod.cash_app)} · Apple Pay {usd(s.byMethod.apple_pay)} ·
         Other {usd(s.byMethod.other)}
         {s.noShows ? ` · ${s.noShows} no-show${s.noShows > 1 ? "s" : ""}` : ""}
       </p>

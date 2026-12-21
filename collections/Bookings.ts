@@ -182,6 +182,7 @@ export const Bookings: CollectionConfig = {
       type: "select",
       options: [
         { label: "Cash", value: "cash" },
+        { label: "Cash App", value: "cash_app" },
         { label: "Apple Pay", value: "apple_pay" },
         { label: "Other", value: "other" },
       ],

@@ -3,7 +3,7 @@ import { getPayload } from "payload";
 import type { PaymentMethod, PaymentStatus } from "@/src/lib/desk/summary";
 
 const STATUSES: PaymentStatus[] = ["unpaid", "paid", "no_show"];
-const METHODS: PaymentMethod[] = ["cash", "apple_pay", "other"];
+const METHODS: PaymentMethod[] = ["cash", "cash_app", "apple_pay", "other"];
 
 export async function POST(req: Request) {
   const payload = await getPayload({ config });

@@ -14,7 +14,7 @@ describe("summarizeDay", () => {
       appointments: 5,
       expected: 115.5,
       collected: 75,
-      byMethod: { cash: 30, apple_pay: 45, other: 0 },
+      byMethod: { cash: 30, cash_app: 0, apple_pay: 45, other: 0 },
       unpaid: 2,
       unpaidAmount: 45,
       noShows: 1,
