@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Phone,
+  MessageCircle,
   CalendarDays,
   ArrowUpRight,
   Scissors,
@@ -237,13 +238,22 @@ export default async function DeskPage({
               <div className="shrink-0 text-right">
                 <p className="desk-price">{usd(b.totalPrice ?? 0)}</p>
                 {b.customerPhone && (
-                  <a
-                    href={`tel:${b.customerPhone.replace(/[^\d+]/g, "")}`}
-                    aria-label={`Call ${b.customerName}`}
-                    className="mt-1 inline-grid h-11 w-11 place-items-center rounded-full text-accent"
-                  >
-                    <Phone size={18} />
-                  </a>
+                  <div className="mt-1 flex justify-end">
+                    <a
+                      href={`sms:${b.customerPhone.replace(/[^\d+]/g, "")}`}
+                      aria-label={`Text ${b.customerName}`}
+                      className="inline-grid h-11 w-11 place-items-center rounded-full text-accent"
+                    >
+                      <MessageCircle size={18} />
+                    </a>
+                    <a
+                      href={`tel:${b.customerPhone.replace(/[^\d+]/g, "")}`}
+                      aria-label={`Call ${b.customerName}`}
+                      className="inline-grid h-11 w-11 place-items-center rounded-full text-accent"
+                    >
+                      <Phone size={18} />
+                    </a>
+                  </div>
                 )}
               </div>
             </div>
