@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { PageWrapper } from "@/components/layout/PageWrapper";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { Footer } from "@/components/layout/Footer";
+import { Barcode } from "@/components/ui/Brand";
 
 import { VerifySignIn } from "./VerifySignIn";
 
@@ -15,9 +15,13 @@ export const metadata: Metadata = {
 
 export default function VerifyPage() {
   return (
-    <PageWrapper className="flex flex-1 items-center justify-center px-5 py-24">
-      <div className="w-full max-w-[440px]">
-        <GlassCard className="p-8" hover={false}>
+    <>
+      <div className="utility-page">
+        <div className="utility-card">
+          <div className="section-meta">
+            <span>YOUR ACCOUNT / SIGN IN</span>
+            <Barcode />
+          </div>
           <p className="font-[family-name:var(--font-oswald)] text-[11px] font-semibold uppercase tracking-[0.18em] text-accent text-center">
             Your account
           </p>
@@ -25,8 +29,9 @@ export default function VerifyPage() {
             Sign in to Pasto Hair
           </h1>
           <VerifySignIn />
-        </GlassCard>
+        </div>
       </div>
-    </PageWrapper>
+      <Footer hideMobileCTA />
+    </>
   );
 }

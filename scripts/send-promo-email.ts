@@ -1,7 +1,7 @@
 /**
  * One-off promo announcement to past clients ("slots are filling up" + codes).
  *
- * Run on the server through the wrapper, which loads .env and the node venv:
+ * Run locally through the wrapper, which loads .env (see promo-email.sh):
  *
  *   scripts/promo-email.sh count     CODE1 CODE2   # who would get it — sends nothing
  *   scripts/promo-email.sh test  you@example.com CODE1 CODE2   # one copy, to you

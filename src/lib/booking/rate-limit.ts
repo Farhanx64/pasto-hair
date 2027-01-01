@@ -58,12 +58,12 @@ export function _resetRateLimitState(): void {
 }
 
 /**
- * Best-effort client IP behind LiteSpeed's reverse proxy. Not spoof-proof —
- * a client can send its own X-Forwarded-For — but LiteSpeed overwrites/appends
- * to it with the real peer address for a direct connection, and this is a
- * throttle against casual scripting, not an auth boundary.
+ * Client IP. On Cloudflare, cf-connecting-ip is set by Cloudflare and can't be
+ * spoofed by the client; x-forwarded-for is only a fallback for local runs.
  */
 export function getClientIp(request: Request): string {
+  const cf = request.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();

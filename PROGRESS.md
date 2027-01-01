@@ -10,6 +10,13 @@
 
 ---
 
+## Cloudflare move (in progress, 2026-12-13)
+
+Branch `cloudflare` ports the site to a Cloudflare Worker (OpenNext) with D1
+for the database and R2 for media. See `DEPLOYMENT.md`. Merging it to main is
+the cutover: the cPanel deploy files (`server.js`, `scripts/deploy.sh`, the
+build workflow) are removed there. The cPanel notes below stay as history.
+
 ## Deployment — LIVE (2026-06-09)
 
 Deployed to Namecheap Stellar shared hosting (cPanel, **LiteSpeed** web server — not Apache — with the CloudLinux/Phusion Passenger Node loader `lsnode.js`). App root `/home/<cpanel-user>/repositories/pasto-hair`, data dir `/home/<cpanel-user>/pasto-data`. (Real host and username are in the private notes.)

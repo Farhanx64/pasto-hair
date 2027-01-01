@@ -7,7 +7,10 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "serve": "node server.js",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "npm run deploy:database && npm run deploy:app",
+    "deploy:database": "cross-env NODE_ENV=production PAYLOAD_SECRET=ignore payload migrate && wrangler d1 execute D1 --command 'PRAGMA optimize' --remote",
+    "deploy:app": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint",
     "payload": "payload",
     "generate:types": "payload generate:types",
@@ -16,30 +19,33 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@payloadcms/db-sqlite": "^3.85.0",
-    "@payloadcms/next": "^3.85.0",
-    "@payloadcms/richtext-lexical": "^3.85.0",
-    "googleapis": "^173.0.0",
+    "@opennextjs/cloudflare": "1.21.0",
+    "@payloadcms/db-d1-sqlite": "3.95.0",
+    "@payloadcms/next": "3.95.0",
+    "@payloadcms/richtext-lexical": "3.95.0",
+    "@payloadcms/storage-r2": "3.95.0",
+    "@payloadcms/ui": "3.95.0",
     "graphql": "^16.14.1",
     "lucide-react": "^1.17.0",
     "motion": "^12.40.0",
-    "next": "16.2.7",
-    "payload": "^3.85.0",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "next": "16.4.6",
+    "payload": "3.95.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
     "resend": "^6.12.4",
-    "server-only": "^0.0.1",
-    "sharp": "^0.34.5"
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^7.0.3",
     "eslint": "^9",
-    "eslint-config-next": "16.2.7",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.8",
+    "wrangler": "^4.160.1"
   }
 }

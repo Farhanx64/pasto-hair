@@ -7,8 +7,8 @@
  * UPDATE can't be interleaved, so the last use goes to exactly one booking.
  */
 
-import { and, eq, isNull, lt, or, sql } from "@payloadcms/db-sqlite/drizzle";
-import type { SQLiteAdapter } from "@payloadcms/db-sqlite";
+import { and, eq, isNull, lt, or, sql } from "@payloadcms/db-d1-sqlite/drizzle";
+import type { SQLiteAdapter } from "@payloadcms/db-d1-sqlite";
 import type { Payload } from "payload";
 
 function promoTable(payload: Payload) {

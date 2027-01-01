@@ -13,9 +13,9 @@ const baseStyles =
 
 const variantStyles: Record<Variant, string> = {
   primary:
-    "text-background shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_30%,transparent)] hover:opacity-90 hover:-translate-y-px hover:shadow-[0_0_32px_color-mix(in_srgb,var(--accent)_45%,transparent)] active:scale-[0.97] focus-visible:outline-accent/50",
+    "text-[var(--btn-text)] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_30%,transparent)] hover:opacity-90 hover:-translate-y-px hover:shadow-[0_0_32px_color-mix(in_srgb,var(--accent)_45%,transparent)] active:scale-[0.97] focus-visible:outline-accent/50",
   secondary:
-    "bg-transparent border border-[rgba(255,255,255,0.15)] text-foreground hover:border-accent hover:text-accent active:scale-[0.97] focus-visible:outline-accent/50",
+    "bg-transparent border border-[rgb(var(--tint-rgb)/0.15)] text-foreground hover:border-accent hover:text-accent active:scale-[0.97] focus-visible:outline-accent/50",
   ghost:
     "bg-transparent border-none text-foreground hover:text-accent active:scale-[0.97] focus-visible:outline-accent/50",
 };
@@ -37,14 +37,14 @@ export function Button({
   const gradientStyle =
     variant === "primary"
       ? {
-          background: "linear-gradient(135deg, var(--accent), #6d5dfc)",
+          background: "linear-gradient(135deg, var(--btn-from), var(--btn-to))",
           ...style,
         }
       : style;
 
   return (
     <button
-      className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={`pasto-button pasto-button-${variant} ${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       style={gradientStyle}
       {...props}
     >

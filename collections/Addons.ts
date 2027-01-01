@@ -41,5 +41,14 @@ export const Addons: CollectionConfig = {
       name: "description",
       type: "textarea",
     },
+    {
+      name: "services",
+      type: "relationship",
+      relationTo: "services",
+      hasMany: true,
+      admin: {
+        description: "Only offer this add-on with these services. Leave empty to offer it with every service.",
+      },
+    },
   ],
 };

@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/Button";
 import { isValidEmail } from "@/src/lib/booking/validation";
 
 const INPUT_CLASS =
-  "w-full rounded-xl px-4 py-3.5 text-foreground font-[family-name:var(--font-montserrat)] text-base placeholder:text-[#8a8f98]/60 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-accent/50";
+  "w-full rounded-xl px-4 py-3.5 text-foreground font-[family-name:var(--font-montserrat)] text-base placeholder:text-muted/60 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-accent/50";
 const INPUT_STYLE: React.CSSProperties = {
-  background: "rgba(255,255,255,0.05)",
-  border: "1px solid rgba(255,255,255,0.1)",
+  background: "rgb(var(--tint-rgb)/0.05)",
+  border: "1px solid rgb(var(--tint-rgb)/0.1)",
   minHeight: "48px",
 };
 
@@ -32,7 +32,7 @@ function ErrorNote({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="alert"
-      className="rounded-xl border border-[rgba(248,113,113,0.3)] bg-[rgba(248,113,113,0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
+      className="rounded-xl border border-[rgb(var(--destructive-rgb)/0.3)] bg-[rgb(var(--destructive-rgb)/0.08)] p-4 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-foreground"
     >
       {children}
     </p>
@@ -80,7 +80,7 @@ export function SignInForm() {
         <p className="font-[family-name:var(--font-oswald)] text-lg uppercase tracking-[0.05em] text-champagne">
           Check your email
         </p>
-        <p className="mt-2 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-[#8a8f98]">
+        <p className="mt-2 font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted">
           If that address can receive email, a sign-in link is on its way to{" "}
           <span className="text-foreground">{email.trim()}</span>. It works once and expires in 15
           minutes.
@@ -116,7 +116,7 @@ export function SignInForm() {
       <Button type="submit" variant="primary" size="md" className="w-full" disabled={state === "sending"}>
         {state === "sending" ? "Sending…" : "Email me a sign-in link"}
       </Button>
-      <p className="font-[family-name:var(--font-montserrat)] text-xs leading-5 text-[#8a8f98] text-center">
+      <p className="font-[family-name:var(--font-montserrat)] text-xs leading-5 text-muted text-center">
         No password needed. New here? The same link creates your account.
       </p>
     </form>

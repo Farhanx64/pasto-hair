@@ -54,3 +54,8 @@ next-build.zip
 preview-customer.html
 preview-owner.html
 preview-cancelled.html
+
+# OpenNext / Cloudflare
+.open-next
+.wrangler
+.dev.vars*

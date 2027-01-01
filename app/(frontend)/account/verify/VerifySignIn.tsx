@@ -57,7 +57,7 @@ export function VerifySignIn() {
   if (state === "missing" || state === "error") {
     return (
       <div className="text-center">
-        <p className="font-[family-name:var(--font-montserrat)] text-sm leading-6 text-[#8a8f98]">
+        <p className="font-[family-name:var(--font-montserrat)] text-sm leading-6 text-muted">
           {state === "missing"
             ? "This sign-in link is incomplete. Open it straight from the email, or request a new one."
             : error}
@@ -75,7 +75,7 @@ export function VerifySignIn() {
   return (
     <div className="flex flex-col gap-4">
       {error && (
-        <p role="alert" className="font-[family-name:var(--font-montserrat)] text-sm text-[#f87171] text-center">
+        <p role="alert" className="font-[family-name:var(--font-montserrat)] text-sm text-destructive text-center">
           {error}
         </p>
       )}
